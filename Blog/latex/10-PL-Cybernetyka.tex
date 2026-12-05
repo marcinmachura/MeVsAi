@@ -1,0 +1,397 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,semicolon]{natbib}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\setstretch{1.15}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\bibsep}{3pt}
+
+\hypersetup{
+  pdftitle={Cybernetyka i~charakter pół wieku później},
+  pdfauthor={[Marcin Machura]},
+}
+
+\title{Cybernetyka i~charakter pół wieku później}
+\author{[Marcin Machura]\\[2pt]\small [Uniwersytet Oxenfurcki, marcin.machura@hotmail.com]}
+\date{6 XII 2026}
+
+\begin{document}
+\maketitle
+  
+\begin{abstract}
+\noindent Artykuł przypomina \emph{Cybernetykę i~charakter} Mariana Mazura (1976) -- cybernetyczną teorię charakteru, w~której człowiek jest opisany jako system autonomiczny z~torem informacyjnym, torem energetycznym i~homeostatem. Teorię Mazura umieszczono na tle historii cybernetyki na Zachodzie i~w~bloku wschodnim, a~następnie zestawiono z~modelem Wielkiej Piątki i~Cybernetyczną Teorią Wielkiej Piątki (CB5T) C.~G.~DeYounga. Zaproponowano interpretacyjny „słownik” pojęć Mazura, hipotetyczne przekłady autyzmu, psychopatii i~ADHD na jego aparat pojęciowy oraz krytyczną konfrontację jego tez o~doborze partnerów z~wynikami badań empirycznych. Za najtrwalszy element teorii uznano formalną zbieżność z~CB5T, a~za najsłabszy -- tezę o~uniwersalnym „zegarze dynamizmu”. Zaproponowano rozszerzenie modelu, w~którym dynamizm jest rozkładem, a~nie pojedynczą wartością, co zbliża go do koncepcji cech jako rozkładów stanów (Fleeson).
+
+\medskip
+\noindent\textbf{Słowa kluczowe:} cybernetyka, Marian Mazur, teoria charakteru, Wielka Piątka, CB5T, homeostat, samoregulacja, historia psychologii
+\end{abstract}
+
+\section{Wprowadzenie}
+W 1976 roku ukazała się w~Polsce książka \emph{Cybernetyka i~charakter} Mariana Mazura. To mało znany, niezwykły, awangardowy podręcznik psychologii, który chyba najlepiej streścić hasłem: „psychologia człowieka opisana językiem podręcznika elektroniki z~technikum”.
+
+\section{Krótka historia cybernetyki}
+
+Dziś Marian Mazur jest postacią nieznaną poza kręgami zainteresowanymi polską cybernetyką; jednym z~jego popularyzatorów był Janusz Korwin-Mikke, który wielokrotnie się na niego powoływał. Wizerunek Korwin-Mikkego w~debacie publicznej może jednak utrudniać odbiorcom niezaznajomionym z~tematem trafienie na książki Mazura. Warto obejrzeć krótki film \emph{Prekursor} z~1988~roku przybliżający sylwetkę profesora Mazura.
+
+Zresztą sama cybernetyka rzadko funkcjonuje dziś jako odrębna nazwa dyscypliny. Bywa mylona z~cyberbezpieczeństwem; to różne obszary, choć ich nazwy należą do tej samej rodziny etymologicznej wywodzącej się od greckiego słowa oznaczającego sternika. Ewentualnie fani Stanisława Lema pamiętają cybernetykę z~\emph{Bajek robotów}.
+
+W ujęciu Mazura cybernetyka jest ogólną nauką o~sterowaniu, która próbuje opisywać różne układy za pomocą wspólnych pojęć. Porównanie jej do teorii kategorii w~matematyce jest tu tylko analogią, nie stwierdzeniem, że obie dyscypliny pełnią tę samą rolę. Można powiedzieć, że jeśli nauka jest cukrem w~herbacie, to cybernetyka jest mieszaniem. Od samego mieszania herbata słodsza się nie robi, ale cukier rozpuszcza się dużo szybciej.
+
+Za ojca cybernetyki uważa się Norberta Wienera: w~czasie II wojny światowej pracował nad przewidywaniem toru lotu samolotów dla artylerii przeciwlotniczej i~tam zrozumiał, że pilot, celowniczy i~działo tworzą jedną pętlę sprzężenia zwrotnego. W~1948 roku wydał \emph{Cybernetics}~\citep{rosenblueth1943,wiener1948,galison1994}. Złota era cybernetyki to lata 50. na Zachodzie i~60. w~ZSRR. Na początku lat 50. w~ZSRR potępiano ją jako „reakcyjną pseudonaukę” burżuazji (hasło to trafiło jeszcze do wydania słownika filozoficznego z~1954 roku), a~oficjalna rehabilitacja przyszła dopiero w~połowie dekady, po śmierci Stalina~\citep{slownik1954,sobolev1955,gerovitch2002}\footnote{Zob. też hasło \emph{Cybernetics in the Soviet Union} w~anglojęzycznej Wikipedii: \url{https://en.wikipedia.org/wiki/Cybernetics_in_the_Soviet_Union}.}. Czytając podręczniki z~tamtych lat, czuć klimat \emph{Doktora Strangelove'a} Kubricka i~piosenek Toma Lehrera.
+
+Z cybernetyką w~psychologii zachodniej sprawa jest bardziej złożona: Ashby zbudował swój „homeostat” w~1948 roku i~opisał go w~\emph{Design for a~Brain} (1952). W~1960 roku Miller, Galanter i~Pribram opisali TOTE (test--operate--test--exit), cykl kontroli i~sprzężenia zwrotnego jako jednostkę organizacji zachowania, przeciwstawiając go prostemu modelowi odruchowemu. W~1973 roku, prawie równo z~Mazurem, William Powers wydał \emph{Behavior: The Control of Perception}, w~której zachowanie służy utrzymaniu percepcji na zadanym poziomie. Mazur byłby z~tej książki zadowolony. Od lat 80. Carver i~Scheier budowali na pętlach sterowania całą teorię samoregulacji~\citep{ashby1952,miller1960,powers1973,carver1981,carver1998}.
+
+Wszystkie te prace dotyczyły przede wszystkim motywacji, samoregulacji lub organizacji zachowania. Nie można jednak powiedzieć, że dopiero DeYoung połączył cybernetykę z~cechami osobowości: Van Egeren przedstawił cybernetyczny model cech globalnych już w~2009 roku, a~DeYoung wymienia tę pracę wśród wcześniejszych inspiracji swojej teorii~\citep{vanegeren2009,deyoung2015}. \emph{Cybernetic Big Five Theory} (artykuł dostępny online w~2014 roku, opublikowany w~tomie z~2015) jest natomiast szerzej rozwiniętą próbą mechanistycznego wyjaśnienia cech i~adaptacji. DeYoung nie cytuje Mazura, ale sam brak cytowania nie rozstrzyga, czy znał jego prace. Ciekawe, że zna Jana Strelaua: w~kontekście odziedziczalności cech cytuje badania bliźniąt z~jego udziałem~\citep{riemann1997}\footnote{Cytowane przez \citet[sekcja~3.1.2]{deyoung2015}.}. To pokazuje, że badania polskich psychologów temperamentu docierały do literatury anglojęzycznej; nie wystarcza jednak, by ocenić szerszą recepcję polskiej cybernetyki społecznej.
+
+\section{Za żelazną kurtyną też liczono sprzężenia}
+
+Mazur nie był jedynym w~bloku wschodnim, który myślał o~człowieku jak o~systemie regulacji. W~ZSRR Bernstein już w~latach 30. opisywał sterowanie ruchem jako pętlę ze sprzężeniem zwrotnym, przed Wienerem. Anochin w~teorii systemów funkcjonalnych wprowadził „akceptor rezultatów działania”, czyli w~praktyce etap porównania wyniku z~celem z~cyklu DeYounga, tyle że kilka dekad wcześniej. Łuria podzielił mózg na trzy bloki: energetyczny, informacyjny i~programujący. To układ zaskakująco podobny do akumulatora, korelatora i~efektora u~Mazura. Amosow w~Kijowie modelował psychikę jako system programów i~regulatorów. Rusałow mierzył „ergiczność”, czyli energetyczny aspekt temperamentu. Można to zestawić z~Mazurowską mocą, choć nie są to z~definicji te same konstrukty; Wielka Piątka nie ma jednego wymiaru odpowiadającego wprost ergiczności~\citep{bernstein1967,anokhin1968,luria,amosov1965,rusalov1989}.
+
+Wymienione koncepcje nie tworzą same przez się odpowiednika Mazurowskiej teorii charakteru, choć ich porównanie z~nią jest interesujące. Teza, że radzieccy badacze nie łączyli ich w~podobny projekt z~powodów ideologicznych, wymagałaby realnej pracy badawczej w~archiwach. Podobnie zdanie o~tym, że „nowy człowiek radziecki” miał być plastyczny, jest interpretacją kontekstu politycznego, a~nie ustaleniem dowiedzionym przez przywołane tu źródła. Mazurowska rada „zmieńcie sytuację, a~nie człowieka” jest z~kolei interpretacją jego modelu.
+
+Na marginesie: Antoni Kępiński zbudował koncepcję \emph{metabolizmu informacyjnego} (1970) z~wyraźną inspiracją cybernetyczną. Z~Kępińskiego i~Junga wyrosła na Litwie socjonika, z~teorią relacji między typami bliźniaczo podobną do Mazurowskich „konfiguracji charakterologicznych”. Jan Strelau opisywał temperament jako regulację stymulacji i~energii~\citep{kepinski1974,augustinaviciute,strelau1985}. Na tle świata to było całkiem sporo jak na „peryferia”.
+
+\section{Psychologia dla elektryków}
+
+Marian Mazur (1909--1983) był z~wykształcenia elektrotechnikiem, absolwentem -- jeszcze przed wojną -- Politechniki Warszawskiej, specjalistą od elektrotermii i~jednym z~ojców polskiej szkoły cybernetyki. Pojęcie \emph{układu samodzielnego}, czyli systemu, który steruje sobą we własnym interesie i~potrafi tę zdolność zachować, opisał w~książce z~1966 roku. Dziesięć lat później PIW wydał \emph{Cybernetykę i~charakter}, w~której zastosował ten formalizm do człowieka~\citep{mazur1966,mazur1976,pawlak2020}.
+
+\subsection{System autonomiczny i~homeostat}
+
+Punktem wyjścia jest u~Mazura schemat (rys.~\ref{fig:system}), który z~równym powodzeniem pasuje do rowerzysty, samochodu i~człowieka. System autonomiczny ma dwa tory. \textbf{Tor informacyjny} prowadzi od receptorów (pobierają informację z~otoczenia) przez korelator (przetwarza i~przechowuje informację, czyli pamięć i~skojarzenia) do efektorów (oddziałują na otoczenie). \textbf{Tor energetyczny} prowadzi od alimentatorów (pobierają energię) przez akumulator (przechowuje ją) do tych samych efektorów. Pomiędzy torami siedzi \textbf{homeostat}, organ, który „przeciwdziała przepływom informacji i~energii zmniejszającym możność oddziaływania systemu na otoczenie”~\citep[rozdz.~9--10, rys.~9.1 i~10.4]{mazur1976}.
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{1mm}
+\footnotesize
+\begin{picture}(150,80)
+  % granica systemu
+  \put(30,2){\dashbox{1.5}(94,74){}}
+  \put(77,73){\makebox(0,0){\scriptsize\textsc{system autonomiczny}}}
+  \put(15,78){\makebox(0,0){\scriptsize\textsc{otoczenie}}}
+  \put(138,78){\makebox(0,0){\scriptsize\textsc{otoczenie}}}
+  % bloki
+  \put(34,60){\framebox(28,10){RECEPTORY}}
+  \put(68,60){\framebox(32,10){\shortstack{KORELATOR\\\scriptsize pamięć, skojarzenia}}}
+  \put(68,30){\framebox(32,16){\shortstack{\textbf{HOMEOSTAT}\\\scriptsize sprzężenie\\\scriptsize ujemne}}}
+  \put(102,33){\framebox(21,10){EFEKTORY}}
+  \put(34,6){\framebox(28,10){ALIMENTATORY}}
+  \put(68,6){\framebox(32,10){\shortstack{AKUMULATOR\\\scriptsize moc fizjologiczna}}}
+  % tor informacyjny
+  \put(2,65){\vector(1,0){32}}
+  \put(3,67){\makebox(0,0)[bl]{\scriptsize\shortstack[l]{bodźce\\(informacja)}}}
+  \put(62,65){\vector(1,0){6}}
+  \put(100,65){\line(1,0){12}}
+  \put(112,65){\vector(0,-1){22}}
+  % tor energetyczny
+  \put(2,11){\vector(1,0){32}}
+  \put(3,13){\makebox(0,0)[bl]{\scriptsize\shortstack[l]{energia (pożywienie,\\sen, ciepło)}}}
+  \put(62,11){\vector(1,0){6}}
+  \put(100,11){\line(1,0){12}}
+  \put(112,11){\vector(0,1){22}}
+  % wyjście
+  \put(123,38){\vector(1,0){25}}
+  \put(128,40){\makebox(0,0)[bl]{\scriptsize reakcje}}
+  % homeostat <-> korelator i akumulator
+  \put(88,60){\vector(0,-1){14}}
+  \put(90,53){\makebox(0,0)[l]{$V_p$}}
+  \put(78,46){\vector(0,1){14}}
+  \put(76,53){\makebox(0,0)[r]{$V_h$}}
+  \put(78,30){\vector(0,-1){14}}
+  \put(88,16){\vector(0,1){14}}
+\end{picture}
+\caption{System autonomiczny według Mazura: tor informacyjny (górny), tor energetyczny (dolny) i~homeostat, który nie styka się bezpośrednio z~otoczeniem. $V_p$ -- potencjał perturbacyjny: zakłócenie równowagi (awersja ${\uparrow}$, atrakcja ${\downarrow}$); $V_h$ -- potencjał homeostatyczny: odpowiedź homeostatu (dezaprobata ${\downarrow}$, aprobata ${\uparrow}$). Opracowanie własne na podstawie: \citet[rys.~9.1 i~10.4]{mazur1976}.}
+\label{fig:system}
+\end{figure}
+
+
+Najważniejsze jest to, że w~modelu Mazura homeostat \textbf{nie ma bezpośredniej styczności z~otoczeniem}. Działa na korelator i~akumulator; informacje z~otoczenia docierają do niego za pośrednictwem układu. Mazur opisuje tę regulację jako sprzężenie ujemne, analogiczne do działania termostatu. Z~tego mechanizmu wyprowadza swoją interpretację emocji. Przykład z~książki: do towarzystwa, w~którym siedzi Kowalski, dosiada się kilka gadatliwych osób. Nadmiar słów podnosi u~niego potencjał perturbacyjny (awersję), homeostat reaguje dezaprobatą i~Kowalski milknie. Gdy gadatliwi wychodzą, zakłócenie spada, pojawia się aprobata i~Kowalski robi się rozmowny. W~modelu Mazura homeostat wprowadza rozróżnienie na „dobre” i~„złe”, czyli na to, co sprzyja równowadze systemu, i~to, co ją zakłóca. Mazur nie wymyślił samej homeostazy: termin wprowadził fizjolog Walter Cannon~\citeyearpar{cannon1932}, a~cybernetycznie uogólnił go Ashby. Jego teoria charakteru jest jedną z~prób zastosowania tej koncepcji do psychologii; określenie jej jako pierwszej wymagałoby szerszego porównania z~wcześniejszymi pracami.
+
+\subsection{Teoria charakteru}
+
+\emph{Charakter} to u~Mazura zespół \textbf{sztywnych} właściwości sterowniczych, które -- w~jego teorii -- nie zmieniają się pod wpływem zwykłego przymusu ani perswazji. Mazur używa słowa \emph{osobowość} inaczej niż współczesna psychologia cech i~traktuje ją jako zespół obserwowalnych przejawów charakteru. Z~jego założeń wynika praktyczna rada, by zamiast próbować „przerobić” człowieka, uwzględniać jego charakter przy kształtowaniu otoczenia. To konsekwencja modelu Mazura, a~nie potwierdzona ogólna zasada psychologiczna.
+
+Najważniejszym parametrem charakteru jest \textbf{dynamizm}, czyli stosunek tempa „rozbudowy” do tempa „starzenia” organizmu. To skala ciągła, ale Mazur dla wygody dzieli ją na trzy klasy główne i~dwie pośrednie:
+\begin{enumerate}
+  \item \textbf{egzodynamicy} energię i~informację wydają: dzieci, artyści, „dusze towarzystwa”;
+  \item \textbf{egzostatycy} „dużo rozpraszają, mało gromadzą”. Lubią się popisywać indywidualnością, ich działalność to interpretowanie cudzych pomysłów po swojemu, a~moralność to „estetyzm”: dopuszczalne jest to, co piękne;
+  \item \textbf{statycy} tyle samo pobierają, co wydają: ludzie zasad, procedur i~rzetelności;
+  \item \textbf{endostatycy} „mało rozpraszają, dużo gromadzą”. To organizatorzy i~kierownicy, przywiązani do metod, a~nie do celów, z~moralnością „praktyczną”: dopuszczalne jest to, co skuteczne;
+  \item \textbf{endodynamicy} gromadzą: stratedzy, władcy, ludzie, którzy najpierw mówią „nie”.
+\end{enumerate}
+
+Do tego dochodzą \textbf{szerokość charakteru} (tolerancja i~podatność), \textbf{poziom charakteru} (bogactwo skojarzeń, z~grubsza inteligencja) i~\textbf{moc}, fizjologiczna oraz socjologiczna.
+
+Najciekawszym założeniem Mazura jest to, że charakter zmienia się w~czasie, w~dużej mierze niezależnie od nas. Według niego rodzimy się egzodynamikami, a~przeciętny człowiek dochodzi do endostatyzmu około 65. roku życia. Endodynamizm nie jest więc typowym końcowym etapem rozwoju; miałby pojawiać się przy skrajnie przyspieszonym przebiegu zmian. Tempo jest u~różnych osób różne, choć kierunek zmian Mazur uznaje za stały.
+
+\section{Pięć czynników i~jeden homeostat}
+
+Żeby uczciwie ocenić Mazura, trzeba wiedzieć, co w~tym samym czasie działo się na Zachodzie.
+
+Wielka Piątka powstawała powoli. W~1936 roku Allport i~Odbert wypisali ze słownika około 4500 słów opisujących cechy ludzi. Cattell zredukował je do 16 czynników. W~1961 roku Tupes i~Christal w~raporcie dla amerykańskich sił powietrznych zauważyli, że oceny układają się wokół pięciu wymiarów. Raport przez lata był mało znany i~przedrukowano go dopiero w~1992 roku. Norman, a~potem Goldberg w~latach 80. upowszechnili nazwę „Big Five”. Kwestionariusz NEO Costy i~McCrae pochodzi z~lat 1985--1992, a~prawdziwy konsensus to dopiero lata 90.~\citep{allport1936,tupes1961,goldberg1990,costa1992,mccrae1992}. W~1976 roku nie istniał jeszcze szeroki konsensus ani ustalony paradygmat Wielkiej Piątki, choć pięcioczynnikowe wyniki były już opisywane. Mazur i~badacze rozwijający później Big Five pracowali więc w~różnych tradycjach, a~nie w~sytuacji, w~której jedna strona po prostu kopiowała gotowy model drugiej.
+
+\section{Słownik tłumacza: z~Mazura na OCEAN}
+
+Jak duża część Mazura da się przełożyć na współczesny język? Większa, niż można by się spodziewać.
+
+Najłatwiej przekłada się \textbf{statyk}. U~Mazura to człowiek zasad: dotrzymuje terminów, pisze wspomnienia ściśle chronologicznie, jak raport z~dyżuru, a~w~sądzie jako świadek „wiedziony prawdomównością wiernie zezna wszystko, co wie, chociaż tylko dziesiąta część ma jaki taki związek ze sprawą”. To niemal podręcznikowy portret wysokiej sumienności w~Wielkiej Piątce i~typów SJ w~MBTI. \textbf{Egzodynamik}, który w~tym samym sądzie „wszystko widział” i~z~przejęciem opowiada czystą fikcję, to wysoka ekstrawersja i~otwartość, w~MBTI typ EP. \textbf{Endodynamik}, który „nic nie widział”, bo zeznania niczego mu nie dadzą, a~mogą zaszkodzić, to niska ugodowość połączona z~wysoką kontrolą.
+
+Cała oś dynamizmu przypomina parę metacech DeYounga: \textbf{plastyczność} (związana z~ekstrawersją i~otwartością, eksploracją i~tworzeniem nowych celów) oraz \textbf{stabilność} (związana z~ugodowością, sumiennością i~niskim neurotyzmem, regulacją i~utrzymywaniem celów). To jednak tylko porównanie interpretacyjne. U~Mazura dynamizm jest jedną osią, a~u~DeYounga są to dwa odrębne wymiary. Ich dodatnia korelacja pojawia się w~ocenach jednego informatora, ale w~badaniach wieloźródłowych jest zwykle bliska zeru; nie można więc bez zastrzeżeń mówić o~jednej stałej korelacji między nimi~\citep{deyoung2015}.
+
+Inne parametry przekładają się gorzej i~zestawienia w~tab.~\ref{tab:slownik} są hipotezami interpretacyjnymi, a~nie zweryfikowanymi odpowiednikami. \textbf{Poziom charakteru} można luźno porównać z~otwartością/intelektem i~zdolnościami poznawczymi; DeYoung ujmuje inteligencję jako konstrukt powiązany z~osobowością, ale nie oznacza to prostego utożsamienia jego pojęcia z~Mazurowskim „poziomem”. \textbf{Tolerancja} to strefa, w~której człowiek przyjmuje bodźce spontanicznie; jej związek z~ugodowością i~niskim neurotyzmem wymaga testu. \textbf{Podatność}, czyli strefa, w~której ustępujemy pod presją, nie ma oczywistego odpowiednika w~Wielkiej Piątce. \textbf{Moc fizjologiczna} (energia, wytrzymałość) i~\textbf{moc socjologiczna} (pieniądze, podwładni, znajomości) również nie tworzą w~CB5T prostych odpowiedników; część tych cech może jednak wiązać się z~innymi konstruktami osobowości i~pozycją społeczną.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Hipotetyczne odpowiedniki pojęć Mazura w~Wielkiej Piątce, Cybernetycznej Teorii Wielkiej Piątki (CB5T) i~MBTI.}
+\label{tab:slownik}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.1\textwidth} >{\raggedright\arraybackslash}p{0.2\textwidth}}
+\toprule
+\textbf{Mazur} & \textbf{Wielka Piątka / CB5T} & \textbf{MBTI} & \textbf{Dopasowanie} \\
+\midrule
+dynamizm (egzo $\leftrightarrow$ endo) & plastyczność $\leftrightarrow$ stabilność, najbliżej ekstrawersji & E/I, P/J & dobre co do kierunku \\
+statyk & wysoka sumienność & SJ & bardzo dobre \\
+tolerancja & ugodowość, niski neurotyzm & P (szeroko) & częściowe \\
+podatność & brak & brak & luka w~modelach zachodnich \\
+poziom charakteru & otwartość/intelekt, \emph{g} & N & dobre \\
+moc fizjologiczna i~socjologiczna & brak (u~DeYounga skutek, nie cecha) & brak & luka \\
+charakter pozorny & \emph{free traits} & brak & zaskakująco dobre \\
+homeostat & entropia psychologiczna, rdzeń CB5T & brak & najmocniejsza zbieżność \\
+\bottomrule
+\end{tabularx}
+\par\medskip
+\begin{minipage}{\textwidth}\footnotesize
+\emph{Uwaga.} Tabela przedstawia intuicyjne, autorskie analogie pojęciowe -- nie należy jej czytać jako tabeli konwersji, wyników walidacji ani dowodu, że MBTI, Wielka Piątka i~teoria Mazura mierzą te same konstrukty.
+\end{minipage}
+\end{table}
+
+
+
+\subsection{Trzy hipotezy: autyzm, psychopatia, ADHD}
+
+Skoro słownik działa w~jedną stronę, można spróbować przełożyć na język Mazura także pojęcia kliniczne. Trzy poniższe próby to nasze rekonstrukcje, a~nie poglądy Mazura. Autyzm i~ADHD są dziś opisywane jako zaburzenia neurorozwojowe, a~psychopatia jako konstelacja cech osobowości (w klasyfikacjach najbliżej jej do antyspołecznego zaburzenia osobowości, choć nie są to pojęcia tożsame). Żadne z~nich nie jest „typem charakteru” w~sensie Mazura, a~każde ma wiele postaci. Chodzi tylko o~sprawdzenie, czy jego aparat pojęciowy w~ogóle ma tu coś do powiedzenia.
+
+\textbf{Autyzm jako skrajnie wąska tolerancja w~torze informacyjnym.} W~modelu Mazura bodźce, które nie mieszczą się w~strefie tolerancji, podnoszą potencjał perturbacyjny, a~homeostat odpowiada dezaprobatą i~ograniczeniem kontaktu. Kowalski milknie przy gadatliwym towarzystwie. U~osoby autystycznej taki próg mógłby leżeć znacznie niżej: hałas, światło, dotyk czy nieprzewidywalna rozmowa wystarczają, by zakłócić równowagę. Rutyna, potrzeba niezmienności i~wycofanie byłyby wtedy nie „brakiem” czegoś, lecz skuteczną obroną homeostatu, który odcina nadmiar wejść. Wąskie, intensywne zainteresowania pasowałyby do korelatora bogatego w~skojarzenia w~jednej dziedzinie, czyli wysokiego, ale nierównego poziomu charakteru. Do tego dochodzi niska podatność: presja otoczenia nie przesuwa zachowania, tylko podnosi zakłócenie. W~języku Wielkiej Piątki cechy autystyczne wiążą się przeciętnie z~niższą ekstrawersją i~ugodowością oraz wyższym neurotyzmem, co z~grubsza zgadza się z~tym obrazem. Hipoteza ma jednak ostrą konsekwencję dla teorii Mazura: według niego wszystkie dzieci są egzodynamikami, „bo jest niemożliwe, żeby nimi nie były”, tymczasem autystyczne dzieci często od początku zachowują się raczej statycznie. Albo zegar dynamizmu nie jest uniwersalny, albo tolerancja i~dynamizm muszą być od siebie bardziej niezależne, niż Mazur zakładał.
+
+\textbf{Psychopatia jako skrajny endodynamizm z~homeostatem obojętnym na innych.} Mazurowski endodynamik w~sądzie „nic nie widział”, bo zeznania niczego mu nie dadzą, a~mogą zaszkodzić. Jest przebiegły, nieufny, gromadzi i~kalkuluje; moralność endostatyka jest „praktyczna” (dopuszczalne jest to, co skuteczne), a~u~endodynamika ta praktyczność idzie jeszcze dalej. To blisko obrazu psychopatii w~jej „chłodnej” postaci: instrumentalne traktowanie ludzi, manipulacja, planowanie we własnym interesie. Sam endodynamizm nie wystarcza jednak, bo w~teorii Mazura endodynamik jest odmianą normy, a~nie zaburzeniem. Brakujący element trzeba umieścić w~homeostacie: cudze cierpienie, strach czy dezaprobata otoczenia prawie nie podnoszą u~psychopaty potencjału perturbacyjnego. Kara i~krytyka nie są dla niego zakłóceniem, tylko informacją o~kosztach, więc zachowanie nie koryguje się przez sprzężenie ujemne. Powierzchowny urok dobrze opisuje \textbf{charakter pozorny}: wyuczona fasada, która służy zdobywaniu mocy socjologicznej. W~Wielkiej Piątce psychopatia wiąże się przede wszystkim z~bardzo niską ugodowością i~niskim neurotyzmem (nieustraszonością). Często dochodzi do tego niska sumienność, ale ten obraz pochodzi głównie z~badań więziennych i~klinicznych. W~modelu trójczynnikowym (śmiałość, podłość, rozhamowanie) niska sumienność i~impulsywność tworzą osobny wymiar rozhamowania, a~opisy tzw. psychopatów „sukcesu”, funkcjonujących w~biznesie czy polityce, wskazują, że u~nich rozhamowanie jest niskie, a~sumienność bywa zachowana, a~nawet wysoka. To właśnie ten wariant najlepiej pasuje do Mazura: śmiałość i~podłość przy zachowanej kontroli dają kalkulującego endodynamika, który „najpierw mówi »nie«” i~gromadzi moc socjologiczną. Psychopatia impulsywna, z~rozhamowaniem, wymagałaby innej konfiguracji, bliższej egzodynamizmowi, i~hipoteza jej nie obejmuje. Trzeba przy tym pamiętać, że badania psychopatii „sukcesu” są nieliczne i~często opierają się na małych próbach lub ocenach ekspertów, a~nie na bezpośrednim pomiarze. Ciekawa jest za to zbieżność z~zegarem dynamizmu: endodynamizm ma u~Mazura wynikać ze skrajnie przyspieszonego przebiegu zmian, a~cechy bezduszno-nieemocjonalne bywają widoczne już w~dzieciństwie. Psychopatia byłaby wtedy lustrzanym odbiciem ADHD: zegarem, który pobiegł za szybko.
+
+\textbf{ADHD jako opóźniony zegar dynamizmu.} To przekład, który wydaje się najbardziej naturalny. Egzodynamik „wydaje” energię i~informację, szybko przechodzi od bodźca do reakcji i~nie gromadzi zapasów; dzieci są egzodynamikami. ADHD, zwłaszcza w~postaci z~nadruchliwością, przypomina więc egzodynamizm, który trwa dłużej, niż przewiduje Mazurowski zegar. Pasuje to do obserwacji, że nadruchliwość i~impulsywność zwykle słabną z~wiekiem, a~także do badań neuroobrazowych opisujących u~części dzieci z~ADHD opóźnienie dojrzewania kory mózgowej. W~kategoriach toru energetycznego byłby to słaby akumulator albo homeostat, który nie wstrzymuje przepływu energii do efektorów: wszystko idzie od razu w~działanie. W~Wielkiej Piątce ADHD wiąże się przede wszystkim z~niską sumiennością i~wyższym neurotyzmem. Niska sumienność zgadza się z~obrazem „przeciwieństwa statyka”, ale wyższy neurotyzm już nie pasuje do pogodnego egzodynamika. Druga trudność: deficyt uwagi często utrzymuje się w~dorosłości nawet wtedy, gdy nadruchliwość słabnie. Prosta wersja hipotezy („ADHD to spóźniony zegar”) tłumaczyłaby więc najwyżej część objawów; problemy z~uwagą wymagałyby osobnego parametru w~torze informacyjnym, którego Mazur nie wyodrębnił.
+
+Wszystkie trzy przekłady pokazują to samo: model Mazura dobrze opisuje kierunek regulacji (co system odcina, co wydaje, czego szuka), ale nie ma parametrów, które odróżniałyby zaburzenie od skrajnej wartości zwykłej cechy. To nie musi być wadą, bo współczesna psychiatria też coraz częściej ujmuje te stany wymiarowo, ale oznacza, że hipotezy te można testować tylko wtedy, gdy parametry Mazura dostaną operacyjne miary.
+
+\section{Cybernetyka i~charakter a~psychologia}
+
+Książka Mazura jest o~tyle ciekawa, że pomijając jego własną cybernetyczną teorię charakteru, wciąż jest popularnonaukowym poradnikiem typowym dla poppsychologii: jak dobierać się w~pary, czego szukać w~życiu itd.
+
+Mazur stawia dwie tezy o~doborze w~pary, które brzmią jak wyrocznia z~kolorowego magazynu, ale są wyprowadzone z~jego modelu z~żelazną konsekwencją.
+
+\textbf{Pierwsza teza: dobrane pary mają przeciwny dynamizm.} Tak jak podobieństwo klas charakteru daje przyjaźń, a~sąsiedztwo klas daje relację opieki i~adoracji, tak przeciwieństwo ma, według Mazura, dawać miłość. Każdy dostaje od partnera to, czego sam nie ma, i~daje to, czego partnerowi brakuje. To hipoteza wynikająca z~jego modelu, nie rozstrzygnięcie empiryczne sporu o~podobieństwo i~przeciwieństwo. Udane małżeństwo dwojga statyków, które wygląda na dowód podobieństwa, Mazur interpretuje jako przeciwieństwo, bo statycy leżą symetrycznie po obu stronach zera. Wzorcowe pary to egzostatyczka i~endostatyk („prawdziwa kobieta” i~„prawdziwy mężczyzna” z~westernów) oraz, w~wersji skrajnej, egzodynamiczna młoda kobieta i~endodynamiczny potentat, czyli kurtyzana i~władca.
+
+\textbf{Druga teza: czas działa przeciwko miłości.} Przyjaźń z~podobieństwa jest trwała, bo oboje partnerzy starzeją się w~tę samą stronę. Miłość z~przeciwieństwa przemija. Mazur opisuje to obrazem, który warto zacytować w~całości: „Partnerzy w~miłości są jak patrzący na siebie pasażerowie mijających się pociągów -- okna ich zbliżają się, aż znajdą się naprzeciw siebie, a~potem mogą się już tylko coraz bardziej oddalać”.
+
+Tu Mazur daje też nadzieje: małżeństwo egzostatyków (studenckie), z~czasem konfliktowe, zacznie się docierać gdy oboje współmałżonków stanie sie statykami (przeciwnieństwem statyka o~zerowym dynamizmie jest inny statyk).
+
+Za tym obrazem stoi prosta arytmetyka. Para jest „dobrana”, gdy suma dynamizmów partnerów jest bliska zera. Z~wiekiem \emph{oboje} przesuwają się w~stronę ujemnego dynamizmu, więc suma maleje. Pary, które zaczynają z~sumą dodatnią (np. dwoje egzostatyków), czeka poprawa. Pary z~sumą bliską zera są właśnie w~szczycie. Pary z~sumą ujemną, czyli takie, w~których oboje są już po stronie „endo”, czeka już tylko pogorszenie. Potoczna intuicja, że gdy oboje przekroczą statyzm, ewolucja jest dla związku destrukcyjna, to szczególny przypadek tej reguły.
+
+Z tego Mazur wyciąga wniosek praktyczny, który dziś brzmi jak herezja. Rady w~rodzaju „bądźcie wyrozumiali, idźcie na kompromis” to apelowanie do \emph{podatności}: zastępowanie dobrania dopasowaniem. Pomagają tylko tam, gdzie dobranie z~czasem rośnie. Tam, gdzie maleje, szkodzą, bo każą coraz mocniej się starać w~sprawie z~góry przegranej. Lepiej było „rozstać się w~porę”.
+
+\begin{quote}
+Dopasowanie to nie to samo, co dobranie. Kompromis pomaga tylko tym parom, którym czas sprzyja.
+\end{quote}
+
+Co na to współczesna psychologia?
+
+Po pierwsze, \textbf{badania wskazują na słabe przeciętne podobieństwo partnerów, a~nie na ogólną regułę przyciągania się przeciwieństw}. Podobieństwo jest zwykle silniejsze dla cech społeczno-demograficznych, takich jak wykształcenie czy pochodzenie, niż dla cech osobowości. Korelacje partnerów w~wymiarach Wielkiej Piątki są na ogół niewielkie, około 0,1. Przegląd metaanaliz oraz analiza danych UK Biobank nie znalazły przekonujących dowodów, że przeciwieństwa przyciągają się w~którejkolwiek z~badanych cech~\citep{horwitz2023}. Nie przesądza to jednak o~wszystkich rodzajach „dobrania” z~teorii Mazura, które nie zostały bezpośrednio przetestowane.
+
+Po drugie, \textbf{ogólna teza o~komplementarnych potrzebach nie uzyskała mocnego potwierdzenia}. W~1958 roku Robert Winch zaproponował, że partnerzy mogą uzupełniać się potrzebami, np. dominacją i~uległością. Późniejsze badania nie potwierdziły tej reguły jako ogólnego prawa doboru. W~badaniach nad interakcjami interpersonalnymi bywa natomiast obserwowana komplementarność dominacji i~uległości oraz podobieństwo w~cieple; to nie jest równoznaczne z~dowodem, że takie cechy decydują o~tworzeniu trwałych par~\citep{winch1958,kiesler1983}. Możliwe podobieństwo osi dynamizmu Mazura do dominacji pozostaje hipotezą do zbadania.
+
+Po trzecie, \textbf{wyników badań nad preferencjami nie należy utożsamiać z~potwierdzeniem modelu Mazura}. Buss w~badaniu wykazał przeciętne różnice płci w~deklarowanych preferencjach: kobiety wyżej oceniały wskaźniki potencjału pozyskiwania zasobów, a~mężczyźni -- cechy związane z~potencjałem reprodukcyjnym, w~tym młodość i~atrakcyjność~\citep{buss1989}. Badanie to samo w~sobie nie dowodzi ani przyczyn różnic wieku w~parach, ani wymiany „egzodynamizmu” za „moc socjologiczną”. Takie odczytanie jest interesującą interpretacją Mazura, ale wymaga odrębnych danych.
+
+Po czwarte, \textbf{namiętność i~bliskość w~związkach mogą zmieniać się w~czasie, ale nie potwierdza to samo w~sobie teorii Mazura}. Badania nad miłością rozróżniają m.in. miłość namiętną i~przyjacielską; nie uzasadniają jednak uniwersalnej reguły, że pierwsza wygasa po określonej liczbie lat, ani że trwałość zależy od przeciwieństwa lub podobieństwa dynamizmów. Model „ekspansji siebie” Aronów opisuje jeden z~procesów w~bliskich relacjach, nie zaś dowód, że zakochani zachowują się „jak odmłodzeni”. W~USA w~latach 1990--2010 wzrosła częstość rozwodów wśród osób po 50. roku życia, ale to zjawisko demograficzne ma wiele możliwych wyjaśnień i~nie testuje tezy Mazura o~przemijaniu miłości~\citep{hatfield1978,aron1986,brown2012}.
+
+\section{Co się obroniło po latach?}
+
+Najmocniejsza jest zbieżność formalna: zarówno Mazur, jak i~CB5T opisują człowieka jako system regulujący działanie w~odniesieniu do celów i~informacji zwrotnej. Nie oznacza to, że CB5T potwierdza teorię Mazura ani że pojęcia obu autorów są równoważne. Rozróżnienie Mazura między względnie sztywnym charakterem a~zmiennymi przejawami można porównać z~rozróżnieniem DeYounga na \textbf{cechy} oraz \textbf{adaptacje charakterystyczne} -- cele, interpretacje i~strategie związane z~konkretną sytuacją życiową. To jednak analogia, nie „dokładny odpowiednik”. CB5T omawia entropię psychologiczną jako niepewność dotyczącą działania i~osiągania celów; nie sprowadza całego działania systemu do nieustannego obniżania entropii~\citep[][sekcje~4.2 i~5]{hirsh2012,deyoung2015}.
+
+Obroniła się też oś ekspansja--zachowanie. W~jednym z~badań leksykalnych, obejmującym dziewięć języków, w~tym polski, autorzy opisali powtarzającą się strukturę dwuwymiarową i~nazwali jeden z~wymiarów \emph{Dynamism}~\citep{saucier2014}\footnote{Badanie objęło języki: chiński, koreański, filipiński, turecki, grecki, polski, węgierski, masajski i~senufo.}. To interesująca zbieżność z~Mazurem, ale badanie nie dowodzi, że struktura dwuczynnikowa jest bardziej uniwersalna od Wielkiej Piątki: dotyczy określonego zestawu badań i~metod leksykalnych.
+
+Ostatnia rzecz jest najbardziej zaskakująca. Mazur opisuje \textbf{charakter pozorny} i~jego możliwą \textbf{krystalizację}: trwałe funkcjonowanie w~roli niezgodnej z~własnym charakterem może, według niego, zakończyć się nagłym odrzuceniem tej roli. DeYoung, powołując się na Little'a, omawia \emph{free traits} -- zachowania niezgodne z~własnymi cechami, podejmowane w~służbie ważnego projektu; zauważa, że mogą być trudne i~stresujące~\citep[][sekcja~7.1]{little2008,deyoung2015}. To częściowa analogia, nie ten sam fenomen: teoria DeYounga nie zakłada, że takie zachowania muszą prowadzić do „krystalizacji”.
+
+\section{Kontrowersje}
+
+Najpoważniejszy problem to \textbf{zegar dynamizmu}. Według Mazura każdy człowiek z~wiekiem przesuwa się od egzo do endo. Dzieci są egzodynamikami, „bo jest niemożliwe, żeby nimi nie były”. Młodzież to egzostatycy, ludzie w~średnim wieku to statycy, a~starsi to endostatycy. Mazur podaje nawet orientacyjne przedziały wieku. Część tego opisu przypomina średnie zmiany niektórych cech: w~Wielkiej Piątce ekstrawersja (zwłaszcza jej towarzyski aspekt) i~otwartość mogą spadać z~wiekiem. Metaanaliza badań podłużnych wykazała też średni wzrost ugodowości i~sumienności oraz spadek neurotyzmu w~części okresu dorosłości, ale nie jest to prosta ani jednakowa dla wszystkich „zasada”; przebieg zależy od cechy, wieku i~badania~\citetext{\citealp{roberts2006}; \citealp[rozdz.~11.7]{openstax2020}}.
+
+Mazurowski endodynamik jest przebiegły, nieufny i~na każdą propozycję najpierw mówi „nie”. Statystyczny starszy człowiek z~badań jest spokojniejszy i~milszy niż w~młodości. Mazura da się tu bronić tylko jego własnym rozróżnieniem: Wielka Piątka mierzy objawy, a~nie charakter, a~starsi rzadziej wchodzą w~konflikty, bo mają mniej mocy fizjologicznej. To jednak obrona, która niczego nie przewiduje.
+
+Drugi problem to \textbf{nieprzerabialność}. Przegląd ponad 200 badań różnych rodzajów interwencji wskazuje, że cechy osobowości mogą się zmieniać, a~w~części badań zmiany utrzymywały się podczas obserwacji kontrolnych~\citep{roberts2017}\footnote{Przegląd objął 207 badań; interwencje trwały średnio 24 tygodnie, a~średnia wielkość efektu wyniosła $d = 0{,}37$.}. Nie należy jednak przypisywać średniej wielkości efektu z~całego przeglądu wyłącznie psychoterapii ani traktować jej jako bezpośredniego testu teorii Mazura. DeYoung krytykuje stanowisko, które uznaje cechy za odporne na środowisko, a~jednocześnie dopuszcza ich zmianę pod wpływem leków lub terapii. Ten zarzut dotyczy także mocnej wersji tezy Mazura o~niezmienności charakteru.
+
+\subsection{Możliwe rozwinięcie: dynamizm jako rozkład, a~nie liczba}
+
+Część tych sprzeczności można złagodzić jednym zabiegiem, który Mazurowi, inżynierowi przyzwyczajonemu do tolerancji i~błędów pomiaru, powinien się spodobać. U~Mazura każdy człowiek ma w~danym wieku \textbf{jeden} dynamizm: jest egzostatykiem albo statykiem i~tyle. Sam przyznaje, że podział na klasy jest „ilościowo nieprecyzyjny”, a~do tego nie podaje żadnego narzędzia, którym dynamizm dałoby się zmierzyć.
+
+Skoro jednak człowiek jest u~Mazura systemem decyzyjnym, to naturalniej byłoby przyjąć, że dynamizm nie jest liczbą, tylko \textbf{rozkładem} o~średniej $\mu$ i~rozrzucie $\sigma$. Każda decyzja jest poprzedzona „losowaniem” z~tego rozkładu i~dopiero wylosowana wartość rozstrzyga, czy w~tej konkretnej chwili zachowujemy się jak egzodynamik, statyk czy endodynamik. Charakter, czyli to, co sztywne, to wtedy $\mu$ i~$\sigma$. Pojedyncze zachowanie to tylko próbka. Statyk może raz na jakiś czas zachować się jak egzodynamik i~nie świadczy to o~żadnej przemianie, tylko o~ogonie rozkładu.
+
+Taki model sporo wyjaśnia:
+\begin{itemize}
+  \item \textbf{Starzenie się.} Można postawić hipotezę, że z~wiekiem $\mu$ przesuwa się w~stronę „endo”, a~$\sigma$ maleje, przez co zachowanie staje się bardziej przewidywalne. Przywołana metaanaliza dotyczy jednak stabilności rangowej cech między osobami, a~nie zmniejszania się zmienności zachowania wewnątrz jednej osoby~\citep{roberts2000}. Nie stanowi więc dowodu na spadek $\sigma$. Związek między takim spadkiem a~mniejszą liczbą konfliktów jest kolejnym, niezweryfikowanym krokiem tego modelu.
+  \item \textbf{Zakochanie.} Mazur sam pisze o~„pozornym cofnięciu się charakteru” u~zakochanych. W~tym modelu partner przesuwa losowania w~stronę egzo, ale $\mu$ się nie zmienia. Gdy partner odchodzi, wraca dawny rozkład.
+  \item \textbf{Charakter pozorny.} Presja otoczenia, czyli praca w~strefie podatności, odcina część rozkładu, której otoczenie nie akceptuje. Krystalizacja to moment, w~którym to odcięcie przestaje działać.
+  \item \textbf{Psychoterapia.} Terapia nie przesuwa $\mu$, ale może zawężać $\sigma$ albo zmieniać to, \emph{w jakich sytuacjach} losujemy z~którego ogona. To da się pogodzić zarówno z~„nieprzerabialnością” Mazura, jak i~z~trwałym spadkiem neurotyzmu w~badaniach.
+\end{itemize}
+
+Co ciekawe, psychologia zachodnia doszła do tego samego od strony empirii. William Fleeson w~badaniach, w~których ludzie kilka razy dziennie opisywali swoje bieżące zachowanie, pokazał, że zmienność jednej osoby w~ciągu tygodnia jest porównywalna z~różnicami między ludźmi. Cecha to według niego nie liczba, tylko \textbf{rozkład stanów} (\emph{density distribution}). DeYoung przejmuje to wprost: stany związane z~każdą cechą „mają rozkład w~czasie”, a~cecha opisuje jego stabilną średnią~\citep[][sekcja~3.1.2]{fleeson2001,fleeson2015,deyoung2015}. Brakuje tylko Mazurowskiego mechanizmu, który mówi, \emph{dlaczego} średnia z~wiekiem dryfuje. Na marginesie: każdy, kto ustawiał „temperaturę” w~modelu językowym, zna ten mechanizm z~praktyki. Ta sama średnia i~większy rozrzut dają postać nieprzewidywalną, a~mniejszy rozrzut daje postać nudną, ale spójną.
+
+Taki model może mieć zaletę badawczą: da się zaprojektować pomiar powtarzanych zachowań tej samej osoby i~oszacować ich średnią oraz zmienność. Nie wystarczy jednak samo zbieranie decyzji w~dzienniczku, aplikacji czy tekstach; trzeba najpierw zdefiniować, co jest mierzone, sprawdzić trafność wskaźników i~uwzględnić kontekst oraz prywatność danych.
+
+\section{Terapeuta jako homeostat zastępczy}
+
+Mazur o~psychoterapii nie pisze ani słowa. Jego aparat pojęciowy pasuje jednak do niej lepiej niż wiele teorii pisanych specjalnie w~tym celu.
+
+Jeśli przyjąć założenie Mazura, że charakter (dynamizm, tolerancja, podatność, zdolności) jest nieprzerabialny, terapia mogłaby działać na warstwę elastyczną: skojarzenia, bieżące napięcia, sytuację życiową i~charakter pozorny. Poniższe punkty są hipotezami autora szkicu, a~nie mechanizmami terapii potwierdzonymi przez badania:
+\begin{enumerate}
+  \item \textbf{Zrozumienie.} Motto książki brzmi „Zrozumienie umożliwia zastąpienie nieracjonalnych działań lub bezradności przez działania racjonalne”. Można je zestawić z~celami terapii poznawczej, ale samo podobieństwo hasła nie dowodzi zgodności modeli.
+  \item \textbf{Przebudowa skojarzeń}, którą można zestawić z~uczeniem zachodzącym w~terapii ekspozycyjnej, choć nie jest to jej pełny ani „fizyczny” model.
+  \item \textbf{Zdjęcie charakteru pozornego}, które w~tej interpretacji przypomina kontrolowaną krystalizację.
+  \item \textbf{Zmiana sytuacji zamiast charakteru}: rozważenie zmian zawodu, relacji lub tempa życia, zależnie od problemu i~decyzji pacjenta.
+  \item \textbf{Terapeuta jako zewnętrzny homeostat}, który stabilizuje pacjenta z~zewnątrz.
+\end{enumerate}
+
+Piąty punkt jest metaforą, nie wyjaśnieniem tego, dlaczego konkretna terapia trwa długo. Długość terapii zależy od wielu czynników, m.in. potrzeb pacjenta, celów leczenia i~rodzaju problemu; nie ma podstaw, by wnioskować, że terapeuta staje się „zastępczym homeostatem” albo że długotrwała terapia jest skutkiem zależności. Podobnie określenie relacji terapeutycznej jako „klient--gejsza” jest ocenne i~nie wynika z~przywołanych źródeł. Czatbot, który bezkrytycznie potwierdza przekonania użytkownika, może wzmacniać niektóre błędne przekonania; nazwanie tego sprzężeniem dodatnim byłoby jednak trafne tylko wtedy, gdy informacja zwrotna rzeczywiście nasila odchylenie, a~nie w~każdym przypadku przytakiwania.
+
+W ramach modelu Mazura można postawić hipotezę, że interwencje odbierane jako zgodne z~charakterem będą łatwiejsze do przyjęcia niż te oparte na presji. Nie ma tu jednak podstaw, by uogólniać, że prowadzą one do trwałej zmiany, a~podatność jedynie do posłuszeństwa. Również zmiana sytuacji nie jest uniwersalnym rozwiązaniem: jej sens zależy od konkretnego problemu i~nie powinna być przedstawiana jako zalecenie dla wszystkich.
+
+Główny nurt nie daje tak prostego rozstrzygnięcia. Badania nad psychoterapią wskazują, że relacja terapeutyczna ma związek z~wynikami, ale nie wynika z~nich, że wszystkie szkoły są równie skuteczne w~każdym problemie ani że relacja jest jedynym najważniejszym czynnikiem. DeYoung opisuje terapię jako możliwy czynnik zmiany cech i~adaptacji; nie twierdzi, że terapia zmienia wyłącznie adaptacje ani że jej głównym wrogiem jest samooszukiwanie~\citetext{\citealp{wampold2015}; \citealp[rozdz.~16.2]{openstax2020}; \citealp[sekcja~7]{deyoung2015}}. Przegląd interwencji dotyczących cech osobowości obejmował różne rodzaje interwencji, nie samą psychoterapię, więc nie należy traktować go jako bezpośredniego testu tezy Mazura o~niezmienności charakteru. Pytanie, czy zmiany utrzymują się po powrocie do dawnych warunków, wymagałoby badań podłużnych i~nie rozstrzyga go sam model teoretyczny.
+
+\section{Czy cybernetyka ma narodowość?}
+
+W badaniach publikowanych w~czołowych czasopismach psychologicznych dominowały próby z~krajów zachodnich: Arnett szacował, że około 96\% uczestników badań w~analizowanych czasopismach pochodziło z~krajów zamieszkanych przez około 12\% ludności świata~\citep{henrich2010,arnett2008}. To historyczny szacunek dotyczący określonego zestawu publikacji, a~nie bieżący pomiar całej psychologii. Humory Galena przeszły przez medycynę arabską (m.in. Awicennę) i~są obecne w~tradycji medycznej \emph{unani} w~Azji Południowej. Związek między współczesną psychoterapią a~tradycjami religijnymi wymagałby odrębnego uzasadnienia historycznego; samo podobieństwo rozmowy terapeutycznej do wyznania nie wystarcza, by wywieść psychoterapię z~tradycji abrahamowej.
+
+Wielka Piątka poza tym kręgiem wypada różnie. Replikowano ją w~wielu krajach, choć znaczna część badań międzykulturowych opierała się na próbach miejskich, studenckich lub wykształconych. W~badaniu Tsimane autorzy nie znaleźli mocnego potwierdzenia struktury pięcioczynnikowej i~zaproponowali dwa główne wymiary, związane z~pracowitością i~prospołecznością; nie oznacza to, że każdy pomiar osobowości w~tej populacji daje dokładnie dwa czynniki. W~części badań w~krajach rozwijających się wskazywano też problemy z~pomiarem i~replikacją struktury~\citep{gurven2013,laajaj2019}. Hipoteza leksykalna wykorzystuje językowe opisy cech, ale sama w~sobie nie dowodzi, że wszystkie cechy lub struktury osobowości są wyłącznie wytworem języka.
+
+Mazur jest pod tym względem w~lepszej sytuacji, przynajmniej co do formy: jego parametry wyprowadza z~modelu systemu autonomicznego, a~nie ze słownika. Zgodnie z~ambicją teorii miałyby one opisywać także zwierzęta, organizacje czy agentów sztucznej inteligencji, ale sama formalna uniwersalność modelu nie dowodzi, że parametry da się w~tych układach sensownie zmierzyć. Rozróżnienie charakteru i~osobowości przypomina pod pewnymi względami rozróżnienie DeYounga na cechy i~adaptacje, ale nie jest tym samym. Co do treści Mazur jest jednak tak samo „lokalny” jak każdy. Jego przykłady to wspomnienia wojenne, prezenty od podwładnych dla kierownika, Sienkiewicz i~Pagnol, małżeństwo z~wolnego wyboru. To polska inteligencja lat 70., a~nie uniwersalna natura ludzka.
+
+Najbardziej obiecujący trop? Tradycja indyjska od tysięcy lat opisuje człowieka trzema \emph{gunami}: \emph{rajas} to aktywność i~ekspansja, \emph{tamas} to bezwład i~zachowanie, \emph{sattva} to równowaga. Jeśli oś Mazura, wielojęzyczny „Dynamism” z~badań leksykalnych i~oś \emph{rajas--tamas} okażą się tym samym wymiarem, to będzie najlepszy dowód, że ekspansja kontra zachowanie to coś więcej niż europejski wymysł.
+
+\section*{Nota o źródłach}
+Prace Mariana Mazura i~jego uczniów są dostępne na stronie \url{https://autonom.edu.pl/}.
+
+\renewcommand{\refname}{Bibliografia}
+\begin{thebibliography}{99}
+\small
+
+\bibitem[{Allport i~Odbert(1936)}]{allport1936} Allport, G.~W., Odbert, H.~S. (1936). Trait-names: A~psycho-lexical study. \emph{Psychological Monographs}, \emph{47}(1).
+
+\bibitem[{Amosow(1965)}]{amosov1965} Amosow, N.~M. (1965). \emph{Modelirowanije myszlenija i~psichiki}. Kijów.
+
+\bibitem[{Anochin(1968)}]{anokhin1968} Anochin, P.~K. (1968). \emph{Biologia i~neurofizjologia odruchu warunkowego}.
+
+\bibitem[{Arnett(2008)}]{arnett2008} Arnett, J.~J. (2008). The neglected 95\%: Why American psychology needs to become less American. \emph{American Psychologist}, \emph{63}, 602--614.
+
+\bibitem[{Aron i~Aron(1986)}]{aron1986} Aron, A., Aron, E.~N. (1986). \emph{Love and the expansion of self: Understanding attraction and satisfaction}. Hemisphere.
+
+\bibitem[{Ashby(1952)}]{ashby1952} Ashby, W.~R. (1952). \emph{Design for a brain}. Chapman \& Hall.
+
+\bibitem[{Augustinavičiūtė(lata 70.)}]{augustinaviciute} Augustinavičiūtė, A. (lata 70.). Prace o~socjonice.
+
+\bibitem[{Bernstein(1967)}]{bernstein1967} Bernstein, N.~A. (1967). \emph{The co-ordination and regulation of movements}. Pergamon. (Prace z~lat 30.--40. XX~w.).
+
+\bibitem[{Brown i~Lin(2012)}]{brown2012} Brown, S.~L., Lin, I-F. (2012). The gray divorce revolution: Rising divorce among middle-aged and older adults, 1990--2010. \emph{Journals of Gerontology: Series~B}, \emph{67}, 731--741.
+
+\bibitem[{Buss(1989)}]{buss1989} Buss, D.~M. (1989). Sex differences in human mate preferences: Evolutionary hypotheses tested in 37 cultures. \emph{Behavioral and Brain Sciences}, \emph{12}, 1--49.
+
+\bibitem[{Cannon(1932)}]{cannon1932} Cannon, W.~B. (1932). \emph{The wisdom of the body}. (Termin \emph{homeostaza} w~użyciu od lat 1926--1929).
+
+\bibitem[{Carver i~Scheier(1981)}]{carver1981} Carver, C.~S., Scheier, M.~F. (1981). \emph{Attention and self-regulation: A~control-theory approach to human behavior}. Springer.
+
+\bibitem[{Carver i~Scheier(1998)}]{carver1998} Carver, C.~S., Scheier, M.~F. (1998). \emph{On the self-regulation of behavior}. Cambridge University Press.
+
+\bibitem[{Costa i~McCrae(1992)}]{costa1992} Costa, P.~T., McCrae, R.~R. (1992). \emph{NEO PI-R professional manual}.
+
+\bibitem[{DeYoung(2015)}]{deyoung2015} DeYoung, C.~G. (2015). Cybernetic Big Five Theory. \emph{Journal of Research in Personality}, \emph{56}, 33--58. \url{https://doi.org/10.1016/j.jrp.2014.07.004} (online 2014).
+
+\bibitem[{Fleeson(2001)}]{fleeson2001} Fleeson, W. (2001). Toward a~structure- and process-integrated view of personality: Traits as density distributions of states. \emph{Journal of Personality and Social Psychology}, \emph{80}, 1011--1027.
+
+\bibitem[{Fleeson i~Jayawickreme(2015)}]{fleeson2015} Fleeson, W., Jayawickreme, E. (2015). Whole Trait Theory. \emph{Journal of Research in Personality}, \emph{56}, 82--92.
+
+\bibitem[{Galison(1994)}]{galison1994} Galison, P. (1994). The ontology of the enemy: Norbert Wiener and the cybernetic vision. \emph{Critical Inquiry}, \emph{21}, 228--266.
+
+\bibitem[{Gerovitch(2002)}]{gerovitch2002} Gerovitch, S. (2002). \emph{From newspeak to cyberspeak: A~history of Soviet cybernetics}. MIT Press.
+
+\bibitem[{Goldberg(1990)}]{goldberg1990} Goldberg, L.~R. (1990). An alternative „description of personality”: The Big-Five factor structure. \emph{Journal of Personality and Social Psychology}, \emph{59}, 1216--1229.
+
+\bibitem[{Gurven i~in.(2013)}]{gurven2013} Gurven, M., i~in. (2013). How universal is the Big Five? Testing the five-factor model of personality variation among forager-farmers in the Bolivian Amazon. \emph{Journal of Personality and Social Psychology}, \emph{104}, 354--370.
+
+\bibitem[{Hatfield i~Walster(1978)}]{hatfield1978} Hatfield, E., Walster, G.~W. (1978). \emph{A~new look at love}. Addison-Wesley.
+
+\bibitem[{Henrich i~in.(2010)}]{henrich2010} Henrich, J., Heine, S.~J., Norenzayan, A. (2010). The weirdest people in the world? \emph{Behavioral and Brain Sciences}, \emph{33}, 61--83.
+
+\bibitem[{Hirsh i~in.(2012)}]{hirsh2012} Hirsh, J.~B., Mar, R.~A., Peterson, J.~B. (2012). Psychological entropy: A~framework for understanding uncertainty-related anxiety. \emph{Psychological Review}, \emph{119}, 304--320.
+
+\bibitem[{Horwitz i~in.(2023)}]{horwitz2023} Horwitz, T.~B., Balbona, J.~D., Paulich, K.~N., Keller, M.~C. (2023). Evidence of correlations between human partners based on systematic reviews and meta-analyses of 22 traits and UK Biobank analysis of 133 traits. \emph{Nature Human Behaviour}, \emph{7}, 1568--1583.
+
+\bibitem[{Kiesler(1983)}]{kiesler1983} Kiesler, D.~J. (1983). The 1982 Interpersonal Circle: A~taxonomy for complementarity in human transactions. \emph{Psychological Review}, \emph{90}, 185--214.
+
+\bibitem[{Kratkij fiłosofskij słowar'(1954)}]{slownik1954} \emph{Kratkij fiłosofskij słowar'} (1954). Moskwa. Hasło „Kibernetika”.
+
+\bibitem[{Kępiński(1974)}]{kepinski1974} Kępiński, A. (1974). \emph{Melancholia}. PZWL. (Metabolizm informacyjny).
+
+\bibitem[{Laajaj i~in.(2019)}]{laajaj2019} Laajaj, R., i~in. (2019). Challenges to capture the big five personality traits in non-WEIRD populations. \emph{Science Advances}, \emph{5}, eaaw5226.
+
+\bibitem[{Little(2008)}]{little2008} Little, B.~R. (2008). Personal projects and free traits: Personality and motivation reconsidered. \emph{Social and Personality Psychology Compass}, \emph{2}, 1235--1254.
+
+\bibitem[{Łuria(1976)}]{luria} Łuria, A.~R. (1976). \emph{Podstawy neuropsychologii}. PZWL. (Oryg. 1973).
+
+\bibitem[{Mazur(1966)}]{mazur1966} Mazur, M. (1966). \emph{Cybernetyczna teoria układów samodzielnych}. PWN.
+
+\bibitem[{Mazur(1976)}]{mazur1976} Mazur, M. (1976). \emph{Cybernetyka i~charakter}. PIW.
+
+\bibitem[{McCrae i~John(1992)}]{mccrae1992} McCrae, R.~R., John, O.~P. (1992). An introduction to the five-factor model and its applications. \emph{Journal of Personality}, \emph{60}, 175--215.
+
+\bibitem[{Miller i~in.(1960)}]{miller1960} Miller, G.~A., Galanter, E., Pribram, K.~H. (1960). \emph{Plans and the structure of behavior}. Holt.
+
+\bibitem[{OpenStax(2020)}]{openstax2020} OpenStax (2020). \emph{Psychology 2e}. OpenStax.
+
+\bibitem[{Pawlak(2020)}]{pawlak2020} Pawlak, A. (2020). Zapomniany geniusz. Prof.~Marian Mazur i~polska szkoła cybernetyki. \emph{e-mentor}, \emph{5}(87), 5--14. \url{https://www.e-mentor.edu.pl/artykul/index/numer/87/id/1488}
+
+\bibitem[{Powers(1973)}]{powers1973} Powers, W.~T. (1973). \emph{Behavior: The control of perception}. Aldine.
+
+\bibitem[{Riemann i~in.(1997)}]{riemann1997} Riemann, R., Angleitner, A., Strelau, J. (1997). Genetic and environmental influences on personality: A~study of twins reared together using the self- and peer report NEO-FFI scales. \emph{Journal of Personality}, \emph{65}, 449--476.
+
+\bibitem[{Roberts i~DelVecchio(2000)}]{roberts2000} Roberts, B.~W., DelVecchio, W.~F. (2000). The rank-order consistency of personality traits from childhood to old age: A~quantitative review of longitudinal studies. \emph{Psychological Bulletin}, \emph{126}, 3--25.
+
+\bibitem[{Roberts i~in.(2017)}]{roberts2017} Roberts, B.~W., i~in. (2017). A~systematic review of personality trait change through intervention. \emph{Psychological Bulletin}, \emph{143}, 117--141.
+
+\bibitem[{Roberts i~in.(2006)}]{roberts2006} Roberts, B.~W., Walton, K.~E., Viechtbauer, W. (2006). Patterns of mean-level change in personality traits across the life course: A~meta-analysis of longitudinal studies. \emph{Psychological Bulletin}, \emph{132}, 1--25.
+
+\bibitem[{Rosenblueth i~in.(1943)}]{rosenblueth1943} Rosenblueth, A., Wiener, N., Bigelow, J. (1943). Behavior, purpose and teleology. \emph{Philosophy of Science}, \emph{10}, 18--24.
+
+\bibitem[{Rusałow(1989)}]{rusalov1989} Rusałow, W.~M. (1989). \emph{Kwestionariusz struktury temperamentu} (OST).
+
+\bibitem[{Saucier i~in.(2014)}]{saucier2014} Saucier, G., i~in. (2014). A~basic bivariate structure of personality attributes evident across nine languages. \emph{Journal of Personality}, \emph{82}, 1--14.
+
+\bibitem[{Sobolew i~in.(1955)}]{sobolev1955} Sobolew, S., Kitow, A., Lapunow, A. (1955). Osnownyje czerty kibernietiki. \emph{Woprosy fiłosofii}, (4).
+
+\bibitem[{Strelau(1985)}]{strelau1985} Strelau, J. (1985). \emph{Temperament -- osobowość -- działanie}. PWN.
+
+\bibitem[{Tupes i~Christal(1961)}]{tupes1961} Tupes, E.~C., Christal, R.~E. (1961). \emph{Recurrent personality factors based on trait ratings} (USAF ASD-TR-61-97). Przedruk: \emph{Journal of Personality}, \emph{60} (1992).
+
+\bibitem[{Van Egeren(2009)}]{vanegeren2009} Van Egeren, L.~F. (2009). A~cybernetic model of global personality traits. \emph{Personality and Social Psychology Review}, \emph{13}, 92--108.
+
+\bibitem[{Wampold i~Imel(2015)}]{wampold2015} Wampold, B.~E., Imel, Z.~E. (2015). \emph{The great psychotherapy debate} (wyd.~2). Routledge.
+
+\bibitem[{Wiener(1948)}]{wiener1948} Wiener, N. (1948). \emph{Cybernetics: Or control and communication in the animal and the machine}. MIT Press.
+
+\bibitem[{Winch(1958)}]{winch1958} Winch, R.~F. (1958). \emph{Mate-selection: A~study of complementary needs}. Harper.
+\end{thebibliography}
+
+\end{document}

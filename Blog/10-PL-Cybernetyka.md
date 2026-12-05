@@ -85,19 +85,19 @@ Wielka Piątka powstawała powoli. W 1936 roku Allport i Odbert wypisali ze sło
 
 Jak duża część Mazura da się przełożyć na współczesny język? Większa, niż można by się spodziewać.
 
-Najłatwiej przekłada się **statyk**. U Mazura to człowiek zasad: dotrzymuje terminów, pisze wspomnienia ściśle chronologicznie, jak raport z dyżuru, a w sądzie jako świadek "wiedziony prawdomównością wiernie zezna wszystko, co wie, chociaż tylko dziesiąta część ma jaki taki związek ze sprawą". To niemal podręcznikowy portret wysokiej sumienności (C) w Wielkiej Piątce i typów SJ w MBTI. **Egzodynamik**, który w tym samym sądzie "wszystko widział" i z przejęciem opowiada czystą fikcję, to wysoka ekstrawersja i otwartość (E+O), w MBTI typ EP. **Endodynamik**, który "nic nie widział", bo zeznania niczego mu nie dadzą, a mogą zaszkodzić, to niska ugodowość połączona z wysoką kontrolą.
+Najłatwiej przekłada się **statyk**. U Mazura to człowiek zasad: dotrzymuje terminów, pisze wspomnienia ściśle chronologicznie, jak raport z dyżuru, a w sądzie jako świadek "wiedziony prawdomównością wiernie zezna wszystko, co wie, chociaż tylko dziesiąta część ma jaki taki związek ze sprawą". To niemal podręcznikowy portret wysokiej sumienności w Wielkiej Piątce i typów SJ w MBTI. **Egzodynamik**, który w tym samym sądzie "wszystko widział" i z przejęciem opowiada czystą fikcję, to wysoka ekstrawersja i otwartość, w MBTI typ EP. **Endodynamik**, który "nic nie widział", bo zeznania niczego mu nie dadzą, a mogą zaszkodzić, to niska ugodowość połączona z wysoką kontrolą.
 
-Cała oś dynamizmu przypomina parę metacech DeYounga: **plastyczność** (związana z E i O, eksploracją i tworzeniem nowych celów) oraz **stabilność** (związana z A, C i niskim N, regulacją i utrzymywaniem celów). To jednak tylko porównanie interpretacyjne. U Mazura dynamizm jest jedną osią, a u DeYounga są to dwa odrębne wymiary. Ich dodatnia korelacja pojawia się w ocenach jednego informatora, ale w badaniach wieloźródłowych jest zwykle bliska zeru; nie można więc bez zastrzeżeń mówić o jednej stałej korelacji między nimi⁴.
+Cała oś dynamizmu przypomina parę metacech DeYounga: **plastyczność** (związana z ekstrawersją i otwartością, eksploracją i tworzeniem nowych celów) oraz **stabilność** (związana z ugodowością, sumiennością i niskim neurotyzmem, regulacją i utrzymywaniem celów). To jednak tylko porównanie interpretacyjne. U Mazura dynamizm jest jedną osią, a u DeYounga są to dwa odrębne wymiary. Ich dodatnia korelacja pojawia się w ocenach jednego informatora, ale w badaniach wieloźródłowych jest zwykle bliska zeru; nie można więc bez zastrzeżeń mówić o jednej stałej korelacji między nimi⁴.
 
 Inne parametry przekładają się gorzej i poniższe zestawienia są hipotezami interpretacyjnymi, a nie zweryfikowanymi odpowiednikami. **Poziom charakteru** można luźno porównać z otwartością/intelektem i zdolnościami poznawczymi; DeYoung ujmuje inteligencję jako konstrukt powiązany z osobowością, ale nie oznacza to prostego utożsamienia jego pojęcia z Mazurowskim "poziomem". **Tolerancja** to strefa, w której człowiek przyjmuje bodźce spontanicznie; jej związek z ugodowością i niskim neurotyzmem wymaga testu. **Podatność**, czyli strefa, w której ustępujemy pod presją, nie ma oczywistego odpowiednika w Wielkiej Piątce. **Moc fizjologiczna** (energia, wytrzymałość) i **moc socjologiczna** (pieniądze, podwładni, znajomości) również nie tworzą w CB5T prostych odpowiedników; część tych cech może jednak wiązać się z innymi konstruktami osobowości i pozycją społeczną.
 
 | Mazur | Wielka Piątka / CB5T | MBTI | Dopasowanie |
 |---|---|---|---|
-| dynamizm (egzo ↔ endo) | plastyczność ↔ stabilność, najbliżej E | E/I, P/J | dobre co do kierunku |
-| statyk | wysoka C | SJ | bardzo dobre |
-| tolerancja | A, niskie N | P (szeroko) | częściowe |
+| dynamizm (egzo ↔ endo) | plastyczność ↔ stabilność, najbliżej ekstrawersji | E/I, P/J | dobre co do kierunku |
+| statyk | wysoka sumienność | SJ | bardzo dobre |
+| tolerancja | ugodowość, niski neurotyzm | P (szeroko) | częściowe |
 | podatność | brak | brak | luka w modelach zachodnich |
-| poziom charakteru | O/intelekt, *g* | N | dobre |
+| poziom charakteru | otwartość/intelekt, *g* | N | dobre |
 | moc fizjologiczna i socjologiczna | brak (u DeYounga skutek, nie cecha) | brak | luka |
 | charakter pozorny | *free traits* | brak | zaskakująco dobre |
 | homeostat | entropia psychologiczna, rdzeń CB5T | brak | najmocniejsza zbieżność |

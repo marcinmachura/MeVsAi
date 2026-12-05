@@ -85,19 +85,19 @@ The Big Five took shape slowly. In 1936 Allport and Odbert pulled about 4,500 wo
 
 How much of Mazur can be translated into modern language? More than you might expect.
 
-The easiest to translate is the **static**. In Mazur's book this is a person of principle: meets deadlines, writes memoirs in strict chronological order, like a shift report, and as a witness in court, "guided by truthfulness, will faithfully testify to everything they know, even though only a tenth of it has any bearing on the case". That is an almost textbook portrait of high conscientiousness (C) in the Big Five and of the SJ types in MBTI. The **exodynamic** who, in the same court, "saw everything" and excitedly recounts pure fiction is high extraversion and openness (E+O), an EP type in MBTI. The **endodynamic** who "saw nothing", because testifying will gain them nothing and might do harm, is low agreeableness combined with high self-control.
+The easiest to translate is the **static**. In Mazur's book this is a person of principle: meets deadlines, writes memoirs in strict chronological order, like a shift report, and as a witness in court, "guided by truthfulness, will faithfully testify to everything they know, even though only a tenth of it has any bearing on the case". That is an almost textbook portrait of high conscientiousness in the Big Five and of the SJ types in MBTI. The **exodynamic** who, in the same court, "saw everything" and excitedly recounts pure fiction is high extraversion and openness, an EP type in MBTI. The **endodynamic** who "saw nothing", because testifying will gain them nothing and might do harm, is low agreeableness combined with high self-control.
 
-The whole dynamism axis resembles DeYoung's pair of metatraits: **plasticity** (linked to E and O, exploration and the creation of new goals) and **stability** (linked to A, C and low N, regulation and the maintenance of goals). This, however, is only an interpretive comparison. For Mazur, dynamism is a single axis, whereas for DeYoung these are two separate dimensions. Their positive correlation shows up in ratings by a single informant, but in multi-informant studies it is usually close to zero, so one cannot speak without qualification of a single fixed correlation between them⁴.
+The whole dynamism axis resembles DeYoung's pair of metatraits: **plasticity** (linked to extraversion and openness, exploration and the creation of new goals) and **stability** (linked to agreeableness, conscientiousness and low neuroticism, regulation and the maintenance of goals). This, however, is only an interpretive comparison. For Mazur, dynamism is a single axis, whereas for DeYoung these are two separate dimensions. Their positive correlation shows up in ratings by a single informant, but in multi-informant studies it is usually close to zero, so one cannot speak without qualification of a single fixed correlation between them⁴.
 
 Other parameters translate less well, and the comparisons below are interpretive hypotheses, not verified equivalents. **Level of character** can be loosely compared with openness/intellect and cognitive ability; DeYoung treats intelligence as a construct related to personality, but that does not mean his concept can simply be equated with Mazur's "level". **Tolerance** is the zone in which a person accepts stimuli spontaneously; its connection with agreeableness and low neuroticism needs testing. **Susceptibility**, the zone in which we give way under pressure, has no obvious counterpart in the Big Five. **Physiological power** (energy, stamina) and **sociological power** (money, subordinates, connections) do not have simple counterparts in CB5T either, although some of these characteristics may be linked to other personality constructs and to social position.
 
 | Mazur | Big Five / CB5T | MBTI | Fit |
 |---|---|---|---|
-| dynamism (exo ↔ endo) | plasticity ↔ stability, closest to E | E/I, P/J | good as to direction |
-| static | high C | SJ | very good |
-| tolerance | A, low N | P (broadly) | partial |
+| dynamism (exo ↔ endo) | plasticity ↔ stability, closest to extraversion | E/I, P/J | good as to direction |
+| static | high conscientiousness | SJ | very good |
+| tolerance | agreeableness, low neuroticism | P (broadly) | partial |
 | susceptibility | none | none | a gap in Western models |
-| level of character | O/intellect, *g* | N | good |
+| level of character | openness/intellect, *g* | N | good |
 | physiological and sociological power | none (for DeYoung an outcome, not a trait) | none | a gap |
 | apparent character | *free traits* | none | surprisingly good |
 | homeostat | psychological entropy, the core of CB5T | none | the strongest convergence |
