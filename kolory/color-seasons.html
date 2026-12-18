@@ -119,6 +119,7 @@
     <li>"Seasons" are a <b>quantization of a 3D color space</b> into named buckets. Each bucket is a palette that harmonizes with a person's natural colouring (skin, hair, eyes).</li>
     <li>The 3 axes are <b>temperature</b> (warm ↔ cool undertone), <b>value</b> (light ↔ dark) and <b>chroma</b> (bright/clear ↔ soft/muted). These roughly map to hue bias, OKLCH <code>L</code> and OKLCH <code>C</code>.</li>
     <li><b>4-season model</b> = 2 bits: temperature × (one combined "intensity" axis). <b>12-season model</b> = each season split into 3 subtypes by which axis <i>dominates</i>.</li>
+    <li><b>Coverage gap:</b> the 4 seasons occupy only 4 of the 8 sign-octants of the cube (chroma is effectively a parity bit of temperature and value). The 12-season model adds no centroid in the missing 4. It lowers the error there but doesn't remove it (§5.1–5.2).</li>
     <li>It's an empirical heuristic, not physics. Treat it like a design system: useful constraints, not ground truth.</li>
   </ul>
 
@@ -158,7 +159,7 @@
   Spring ↔ Winter share brightness; Summer ↔ Autumn share softness).</p>
 
   <h2>3. The 12-season model (v2): dominant + secondary axis</h2>
-  <p>v1 fails for people who don't sit near a corner. v2 fixes it by classifying on the <b>dominant</b> characteristic first,
+  <p>v1 fails for people who don't sit near one of its 4 corners. v2 reduces the problem (it doesn't remove it, see §5.1–5.2) by classifying on the <b>dominant</b> characteristic first,
   then the secondary. Each of the 6 axis poles (light, deep, warm, cool, bright, soft) appears in exactly two seasons, so each
   season gets 3 subtypes:</p>
 
@@ -222,12 +223,64 @@ function classify(p: Person): Season12 {
 season   = argmax p(k | x)
 confidence margin = p(top1) − p(top2)      <span class="c">// small margin ⇒ two analysts will disagree</span></pre>
 
-  <p class="note"><b>Fun structural fact.</b> With signs <code>warm=+, deep=+, bright=+</code>, the four classic seasons are
-  Spring <code>(+,−,+)</code>, Summer <code>(−,−,−)</code>, Autumn <code>(+,+,−)</code>, Winter <code>(−,+,+)</code>.
-  All four satisfy <code>t·v·c &lt; 0</code>. The 4-season model only populates <b>4 of the 8 octants</b> (a tetrahedron).
-  A person who is e.g. <i>cool + deep + soft</i> or <i>warm + light + soft</i> has no native bucket and gets
-  snapped to the nearest one. The 12-season model mostly patches this by placing transitional types on the faces between
-  octants, but the <b>origin</b> (neutral on everything) is still equidistant from all centroids. Max entropy, no answer.</p>
+  <h3 style="margin-top:28px">5.1 Coverage bug: the 4-season model spans 4 of 8 octants</h3>
+  <p>Take only the signs, <code>s = (sgn t, sgn v, sgn c)</code> with <code>warm=+, deep=+, bright=+</code>. That's 3 bits, 8 octants
+  (the 8 corners of the cube). The classic seasons are:</p>
+<pre>Spring (+,−,+)   Summer (−,−,−)   Autumn (+,+,−)   Winter (−,+,+)
+<span class="c">// all four satisfy  t·v·c &lt; 0   ⇔   sgn c = −sgn t · sgn v</span></pre>
+  <p>So the model has <b>2 free bits</b> (temperature, value). The third bit, chroma, is <b>derived</b> as a parity bit:
+  warm ⇒ light goes with bright and deep with soft; cool ⇒ the reverse. That's the "one combined intensity axis" from §2,
+  stated precisely. Geometrically, the 4 seasons are one of the two tetrahedra inscribed in the cube. The other tetrahedron,
+  the 4 corners with <code>t·v·c &gt; 0</code>, is not represented at all:</p>
+
+  <div class="two">
+    <div class="panel"><svg id="cubeplot" viewBox="0 0 420 300" width="100%"></svg>
+      <div class="stats">filled = classic season · hollow = no bucket. Edges join corners that differ in 1 bit.</div></div>
+    <div class="panel" style="padding:0">
+      <table style="margin:0">
+        <tr><th>Uncovered octant</th><th>Looks like</th><th>v1 snaps to</th></tr>
+        <tr><td class="mono">(+,+,+)<br>warm deep bright</td><td>dark chestnut / auburn hair, golden skin, vivid green or bright hazel eyes, high contrast</td><td>Spring | Autumn | Winter</td></tr>
+        <tr><td class="mono">(−,−,+)<br>cool light bright</td><td>platinum / ash-blonde hair, icy blue eyes, clear pink skin, crisp but light</td><td>Spring | Summer | Winter</td></tr>
+        <tr><td class="mono">(+,−,−)<br>warm light soft</td><td>dark golden blonde, peach skin, soft hazel / grey-green eyes, low contrast</td><td>Spring | Summer | Autumn</td></tr>
+        <tr><td class="mono">(−,+,−)<br>cool deep soft</td><td>dark ash-brown hair, grey or grey-green eyes, cool-neutral skin, medium contrast. Common in Central and Eastern Europe.</td><td>Summer | Autumn | Winter</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <p>Coding-theory view: the 4 seasons form an even-parity code with minimum Hamming distance 2. Every uncovered octant is at distance 1 from
+  <b>exactly three</b> seasons, so snapping it is a <b>3-way tie</b>. Like a single-bit error under a parity check, you can detect it but you can't correct it.
+  In practice the tie is broken by whatever the analyst weights most that day, which is why these people get different answers from different analysts.
+  If the population were spread evenly over octants, that would be <b>50% of people</b> with no native bucket. It isn't spread evenly
+  (value and chroma correlate in real faces, see the contrast term in §6), but the uncovered octants are far from empty.</p>
+
+  <h3 style="margin-top:24px">5.2 Does the 12-season model fix it? Partially.</h3>
+  <p>Check the hand-placed centroids <code>μₖ</code> (<code>CENTROIDS</code> in the page source): 8 of the 12 lie strictly inside
+  the 4 <i>covered</i> octants, and the 4 Bright/Soft types sit on the <code>v = 0</code> plane, the boundary between a covered and an uncovered octant.
+  <b>No centroid lies inside an uncovered octant.</b> The model was built by subdividing the 4 parent seasons, so it inherits their support.
+  What it does is put the Bright/Soft and the transitional types closer to the uncovered region, so the quantization error drops.
+  It doesn't drop to the level of the covered octants. Measured on a uniform grid over the cube (computed live in this page):</p>
+  <div id="coverage"></div>
+  <p class="note">Reading the table: <b>mean err</b> = mean Euclidean distance from a point to its nearest centroid (the quantization error, in axis units);
+  <b>max err</b> ≈ covering radius within that octant; <b>ambiguous</b> = share of points where the softmax margin <code>p(top1) − p(top2) &lt; 0.2</code>
+  at τ = 0.3. v1 centroids are placed at octant centres <code>(±½, ±½, ±½)</code>. Exact numbers depend on that placement and on the hand-placed v2
+  centroids, but the ordering doesn't: uncovered octants are worse in both models.</p>
+  <p>Separately, the <b>origin</b> (neutral on all three axes) is roughly equidistant from all centroids in both models: maximum entropy, no answer.
+  That's the "neutral" problem from §8, and it's a different bug: it's in the middle of the cube, not in the corners.</p>
+
+  <h3 style="margin-top:24px">5.3 Fixes, in order of how much I'd trust them</h3>
+  <table>
+    <tr><th>Fix</th><th>What it does</th><th>Trade-off</th></tr>
+    <tr><td><b>Don't quantize</b></td><td>Keep <code>x ∈ [−1,1]³</code> and generate the palette as a function of it: e.g. OKLCH lightness from <code>v</code>,
+      chroma ceiling from <code>c</code>, hue bias from <code>t</code>. §11 already scores outfits against the continuous person, not the label.</td>
+      <td>No catchy names; harder to sell as a product.</td></tr>
+    <tr><td><b>Add the dual tetrahedron</b></td><td>4 more centroids at <code>t·v·c &gt; 0</code> corners → 8 base types (all 3 bits free), then subdivide as in v2 if you want.</td>
+      <td>Breaks compatibility with every existing palette and vendor; needs new reference palettes.</td></tr>
+    <tr><td><b>Report the soft assignment</b></td><td>Return <code>p(k | x)</code> and the margin, not <code>argmax</code>. A 3-way tie then shows up as a 3-way tie.</td>
+      <td>Doesn't fix the palette, only makes the uncertainty visible.</td></tr>
+    <tr><td><b>Finer quantization of the same seasons</b> (16/18 types)</td><td>Typically more subdivisions of the same 4 parent seasons.</td>
+      <td>Same support problem; lower error, same blind spots.</td></tr>
+  </table>
+  <p>Try the four uncovered corners in the playground below (presets <code>(+,+,+)</code> … <code>(−,+,−)</code>): the top-2 margin is small and the top-3 come from different parent seasons.</p>
 
   <h3 style="margin-top:24px">Playground: nearest-centroid classifier</h3>
   <div class="play">
@@ -775,7 +828,10 @@ const CENTROIDS = {
 const PRESETS = {
   "origin (neutral)": [0, 0, 0],
   "olive-ish": [0.05, 0.35, -0.3],
-  "cool+deep+soft": [-0.6, 0.6, -0.6],
+  "(+,+,+) warm deep bright": [0.6, 0.6, 0.6],
+  "(−,−,+) cool light bright": [-0.6, -0.6, 0.6],
+  "(+,−,−) warm light soft": [0.6, -0.6, -0.6],
+  "(−,+,−) cool deep soft": [-0.6, 0.6, -0.6],
   "classic redhead": [0.9, -0.1, -0.2],
   "Snow White": [-0.8, 0.6, 0.7],
 };
@@ -790,6 +846,71 @@ function classifyVec(x, tau) {
   const p = ex.map(([k, e]) => [k, e / Z]).sort((a, b) => b[1] - a[1]);
   const H = -p.reduce((a, [, q]) => a + (q > 0 ? q * Math.log(q) : 0), 0) / Math.log(p.length);
   return { p, H };
+}
+
+// ---- §5.1 sign cube + §5.2 coverage table ----
+const V1 = { Spring: [1,-1,1], Summer: [-1,-1,-1], Autumn: [1,1,-1], Winter: [-1,1,1] };
+const V1_COL = { Spring: "#FF7F50", Summer: "#6E8FB8", Autumn: "#C8641E", Winter: "#1A2B5F" };
+const OCT_NAME = s => `${s[0] > 0 ? "warm" : "cool"} ${s[1] > 0 ? "deep" : "light"} ${s[2] > 0 ? "bright" : "soft"}`;
+const sgnStr = s => "(" + s.map(v => v > 0 ? "+" : "−").join(",") + ")";
+const OCTS = [];
+for (const t of [1, -1]) for (const v of [-1, 1]) for (const c of [1, -1]) OCTS.push([t, v, c]);
+{
+  // isometric-ish projection: t → right, c → up, v → depth
+  const P = ([t, v, c]) => [210 + t * 75 + v * 40, 140 - c * 85 + v * 28];
+  let s = "";
+  for (const a of OCTS) for (const b of OCTS) {
+    if (a.filter((x, i) => x !== b[i]).length !== 1 || a.join() > b.join()) continue;
+    const [x1, y1] = P(a), [x2, y2] = P(b);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#bbb"/>`;
+  }
+  // tetrahedron of covered corners
+  const cov = Object.values(V1);
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+    const [x1, y1] = P(cov[i]), [x2, y2] = P(cov[j]);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d9a21b" stroke-dasharray="4 3"/>`;
+  }
+  for (const o of OCTS) {
+    const [x, y] = P(o), name = Object.keys(V1).find(k => V1[k].join() === o.join());
+    s += name
+      ? `<circle cx="${x}" cy="${y}" r="9" fill="${V1_COL[name]}" stroke="#0006"/>`
+      : `<circle cx="${x}" cy="${y}" r="8" fill="#fff" stroke="#b00020" stroke-width="2"/>`;
+    const dx = o[0] > 0 ? 13 : -13, anchor = o[0] > 0 ? "start" : "end";
+    s += `<text x="${x + dx}" y="${y - 2}" font-size="11" text-anchor="${anchor}" fill="${name ? "#222" : "#b00020"}">${name || "∅ none"}</text>`;
+    s += `<text x="${x + dx}" y="${y + 10}" font-size="9" text-anchor="${anchor}" fill="#777" font-family="monospace">${sgnStr(o)}</text>`;
+  }
+  s += `<text x="210" y="292" font-size="10" text-anchor="middle" fill="#777">t → · c ↑ · v ↘ (depth) · dashed = v1 tetrahedron</text>`;
+  $("cubeplot").innerHTML = s;
+}
+{
+  const N = 20, v1c = Object.entries(V1).map(([k, m]) => [k, m.map(x => x / 2)]);
+  const v2c = Object.entries(CENTROIDS);
+  const nearest = (x, cs) => cs.map(([k, m]) => [k, Math.hypot(x[0]-m[0], x[1]-m[1], x[2]-m[2])]).sort((a, b) => a[1] - b[1]);
+  const acc = new Map(OCTS.map(o => [o.join(), { n: 0, e1: 0, e2: 0, m1: 0, m2: 0, a2: 0 }]));
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (let k = 0; k < N; k++) {
+    const x = [i, j, k].map(q => (q + 0.5) / N * 2 - 1);
+    const a = acc.get(x.map(Math.sign).join());
+    const d1 = nearest(x, v1c)[0][1], d2 = nearest(x, v2c)[0][1];
+    const { p } = classifyVec(x, 0.3);
+    a.n++; a.e1 += d1; a.e2 += d2; a.m1 = Math.max(a.m1, d1); a.m2 = Math.max(a.m2, d2);
+    if (p[0][1] - p[1][1] < 0.2) a.a2++;
+  }
+  const rows = OCTS.map(o => {
+    const a = acc.get(o.join()), covered = Object.values(V1).some(m => m.join() === o.join());
+    const top = nearest(o.map(x => x * 0.6), v2c).slice(0, 3).map(([k]) => k).join(", ");
+    return { o, covered, ...a, top };
+  }).sort((x, y) => y.covered - x.covered);
+  const avg = (rs, f) => rs.reduce((s, r) => s + f(r), 0) / rs.length;
+  const fmt = v => v.toFixed(2);
+  let h = `<table><tr><th>octant</th><th>in v1?</th><th>v1 mean err</th><th>v1 max err</th><th>v2 mean err</th><th>v2 max err</th><th>v2 ambiguous</th><th>v2 top-3 at 0.6·corner</th></tr>`;
+  for (const r of rows) h += `<tr style="${r.covered ? "" : "background:#fff4f4"}"><td class="mono">${sgnStr(r.o)} ${OCT_NAME(r.o)}</td><td>${r.covered ? "yes" : "<b style='color:#b00020'>no</b>"}</td>
+    <td class="mono">${fmt(r.e1 / r.n)}</td><td class="mono">${fmt(r.m1)}</td><td class="mono">${fmt(r.e2 / r.n)}</td><td class="mono">${fmt(r.m2)}</td>
+    <td class="mono">${(100 * r.a2 / r.n).toFixed(0)}%</td><td style="font-size:.85em">${r.top}</td></tr>`;
+  const C = rows.filter(r => r.covered), U = rows.filter(r => !r.covered);
+  for (const [lbl, rs] of [["covered (avg)", C], ["uncovered (avg)", U]])
+    h += `<tr><td><b>${lbl}</b></td><td></td><td class="mono"><b>${fmt(avg(rs, r => r.e1 / r.n))}</b></td><td class="mono">${fmt(avg(rs, r => r.m1))}</td>
+      <td class="mono"><b>${fmt(avg(rs, r => r.e2 / r.n))}</b></td><td class="mono">${fmt(avg(rs, r => r.m2))}</td><td class="mono">${(100 * avg(rs, r => r.a2 / r.n)).toFixed(0)}%</td><td></td></tr>`;
+  $("coverage").innerHTML = h + "</table>";
 }
 
 const presetBox = $("presets");
@@ -851,10 +972,10 @@ function labToHex(L, a, b) {
   }).join("");
 }
 const SKIN = [
-  { name: "pink (cool)",   L: 68, a: 14, b: 10 },
-  { name: "peach (warm)",  L: 68, a: 12, b: 20 },
-  { name: "beige",         L: 65, a: 10, b: 15 },
-  { name: "olive",         L: 58, a:  6, b: 17 },
+  { name: "pink (cool)",   L: 75, a: 14, b: 10 },
+  { name: "peach (warm)",  L: 75, a: 12, b: 20 },
+  { name: "beige",         L: 72, a: 10, b: 15 },
+  { name: "olive",         L: 65, a:  6, b: 17 },
 ];
 {
   const pink = SKIN[0], peach = SKIN[1];
@@ -1006,9 +1127,9 @@ const PEOPLE = {
                                  outfit: { accent: "#C08667", top: "#D8B98E", bottom: "#7FA196" } },
   "Redhead — True Autumn":     { season: "True Autumn",   skin: "#EBC3A4", hair: "#A0451F", eye: "#5E7A4A",
                                  outfit: { accent: "#1F6F6B", top: "#D2A86E", bottom: "#4B5320" } },
-  "Olive skin, dark hair — Deep Autumn": { season: "Deep Autumn", skin: "#C3A07E", hair: "#3A2A20", eye: "#5A3E26",
+  "Olive skin, dark hair — Deep Autumn": { season: "Deep Autumn", skin: "#D4B08E", hair: "#3A2A20", eye: "#5A3E26",
                                  outfit: { accent: "#C9A441", top: "#0F4C4C", bottom: "#2E3B4E" } },
-  "Near-black hair, dark eyes — Deep Winter": { season: "Deep Winter", skin: "#D9B49A", hair: "#1E1614", eye: "#3A2419",
+  "Near-black hair, dark eyes — Deep Winter": { season: "Deep Winter", skin: "#EAC4AA", hair: "#1E1614", eye: "#3A2419",
                                  outfit: { accent: "#B0003A", top: "#E8EAF0", bottom: "#3E1F5C" } },
   "Porcelain, black hair — True Winter": { season: "True Winter", skin: "#EED6CC", hair: "#1B1716", eye: "#4A6E9A",
                                  outfit: { accent: "#0033A0", top: "#FFFFFF", bottom: "#5B2A86" } },
@@ -1018,7 +1139,7 @@ const PEOPLE = {
 const CUSTOM = "Custom… (pick skin / hair / eyes)";
 const BG = "#DCDCD8";
 const lab = { person: "Redhead — True Autumn", slot: "accent", outfit: null, acc: 0.55, source: null,
-             custom: { skin: "#B39572", hair: "#6B4A2F", eye: "#5A3E26" } };
+             custom: { skin: "#D4B08E", hair: "#6B4A2F", eye: "#5A3E26" } };
 
 const personSel = $("person"), sourceSel = $("source");
 for (const k of Object.keys(PEOPLE)) personSel.add(new Option(k, k));
@@ -1249,10 +1370,10 @@ const ita = lab => Math.atan((lab.L - 50) / lab.b) * 180 / Math.PI;
 const itaClass = x => x > 55 ? "very light" : x > 41 ? "light" : x > 28 ? "intermediate" : x > 10 ? "tan" : x > -30 ? "brown" : "dark";
 
 const SIM_SKINS = {
-  "pink (cool)":       [68, 14, 10],
-  "peach (warm)":      [68, 12, 20],
-  "beige":             [65, 10, 15],
-  "olive / carotene":  [60,  6, 19],
+  "pink (cool)":       [75, 14, 10],
+  "peach (warm)":      [75, 12, 20],
+  "beige":             [72, 10, 15],
+  "olive / carotene":  [67,  6, 19],
 };
 const SIM_HAIR = {
   "light warm brown": "#6B4A2F", "dark brown": "#3B2A20", "black": "#1B1716",
