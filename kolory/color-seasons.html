@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasonal Color Analysis — an engineer's spec</title>
+<style>
+  :root {
+    --bg: #ededeb;          /* deliberately neutral grey: no warm/cool bias on swatches */
+    --fg: #1d1d1f;
+    --muted: #5b5b60;
+    --card: #f7f7f5;
+    --line: #d3d3cf;
+    --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.35rem; margin: 56px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 0; }
+  p, li { max-width: 75ch; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  code, pre, .mono { font-family: var(--mono); font-size: 0.88em; }
+  pre {
+    background: #1f2023; color: #e6e6e6; padding: 16px 18px; border-radius: 8px;
+    overflow-x: auto; line-height: 1.45; max-width: 100%;
+  }
+  pre .c { color: #8a8f98; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; background: var(--card); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  .note {
+    background: var(--card); border-left: 4px solid #8a8f98; padding: 12px 16px; border-radius: 4px; max-width: 75ch;
+  }
+
+  /* axes diagram */
+  .axes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .axis { background: var(--card); border-radius: 8px; padding: 14px; }
+  .axis .bar { height: 28px; border-radius: 4px; margin: 10px 0 6px; }
+  .axis .ends { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
+
+  /* season grid */
+  .season { margin-top: 28px; }
+  .season > .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .season > .head .vec { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+  .subs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+  .sub-card { background: var(--card); border-radius: 8px; padding: 12px; }
+  .sub-card .meta { font-size: 0.82rem; color: var(--muted); margin: 2px 0 10px; font-family: var(--mono); }
+  .sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .sw div {
+    aspect-ratio: 1 / 1; border-radius: 4px; position: relative; cursor: copy;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+  }
+  .sw div span {
+    position: absolute; left: 3px; bottom: 2px; font: 10px var(--mono);
+    opacity: 0; transition: opacity .12s;
+  }
+  .sw div:hover span { opacity: 1; }
+  .stats { font: 11.5px var(--mono); color: var(--muted); margin-top: 8px; }
+
+  /* ring */
+  .ring { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 16px 0 6px; }
+  .ring div { border-radius: 4px; padding: 8px 4px; font-size: 0.72rem; text-align: center; line-height: 1.2; min-height: 64px; display: flex; align-items: center; justify-content: center; }
+  .ring-legend { font: 12px var(--mono); color: var(--muted); }
+
+  /* classifier playground */
+  .play { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .panel { background: var(--card); border-radius: 8px; padding: 16px; }
+  .slider { margin: 10px 0 14px; }
+  .slider label { display: flex; justify-content: space-between; font: 13px var(--mono); }
+  .slider input { width: 100%; }
+  .slider .ends { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
+  .prob { display: grid; grid-template-columns: 130px 1fr 48px; gap: 8px; align-items: center; font: 12.5px var(--mono); margin: 3px 0; }
+  .prob .track { background: #e2e2de; border-radius: 3px; height: 10px; overflow: hidden; }
+  .prob .fill { height: 100%; background: #4a4f5a; }
+  .kv { font: 13px var(--mono); margin: 4px 0; }
+  .presets button {
+    font: 12px var(--mono); margin: 0 6px 6px 0; padding: 4px 8px; border-radius: 4px;
+    border: 1px solid var(--line); background: #fff; cursor: pointer;
+  }
+  svg text { font-family: var(--mono); }
+  .two { display: grid; grid-template-columns: 2fr 3fr; gap: 16px; align-items: start; }
+
+  .lab { display: grid; grid-template-columns: 260px 1fr 1.2fr; gap: 16px; margin: 16px 0; align-items: start; }
+  .slotbtn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 4px 0; padding: 6px 8px; border-radius: 6px;
+    border: 1px solid var(--line); background: #fff; cursor: pointer; font: 13px var(--mono); text-align: left; }
+  .slotbtn.on { border-color: #1d1d1f; box-shadow: 0 0 0 1px #1d1d1f; }
+  .slotbtn i { width: 22px; height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 1px #0002; }
+  .m { margin: 6px 0; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .m b.ok { color: #1d7a3a; } .m b.warn { color: #a35a00; } .m b.bad { color: #b00020; }
+  .stack { display: flex; height: 14px; border-radius: 3px; overflow: hidden; margin: 4px 0; box-shadow: inset 0 0 0 1px #0002; }
+  .recipe { display: grid; grid-template-columns: 170px 220px 1fr; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .recipe .stack { height: 34px; }
+  @media (max-width: 820px) {
+    .lab, .recipe { grid-template-columns: 1fr; }
+    .play, .two { grid-template-columns: 1fr; }
+    .subs, .axes { grid-template-columns: 1fr; }
+    .ring { grid-template-columns: repeat(6, 1fr); }
+  }
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1f2023; color: #fff; padding: 8px 14px; border-radius: 6px; font: 13px var(--mono);
+    opacity: 0; transition: opacity .15s; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Seasonal Color Analysis</h1>
+  <p class="sub">A spec-style summary for engineers: the 4 → 12 season model as a 3-dimensional classifier.</p>
+
+  <h2>TL;DR</h2>
+  <ul>
+    <li>"Seasons" are a <b>quantization of a 3D color space</b> into named buckets. Each bucket is a palette that harmonizes with a person's natural colouring (skin, hair, eyes).</li>
+    <li>The 3 axes are <b>temperature</b> (warm ↔ cool undertone), <b>value</b> (light ↔ dark) and <b>chroma</b> (bright/clear ↔ soft/muted). These roughly map to hue bias, OKLCH <code>L</code> and OKLCH <code>C</code>.</li>
+    <li><b>4-season model</b> = 2 bits: temperature × (one combined "intensity" axis). <b>12-season model</b> = each season split into 3 subtypes by which axis <i>dominates</i>.</li>
+    <li>It's an empirical heuristic, not physics. Treat it like a design system: useful constraints, not ground truth.</li>
+  </ul>
+
+  <h2>1. The feature space</h2>
+  <div class="axes">
+    <div class="axis">
+      <h3>Temperature (hue bias)</h3>
+      <div class="bar" style="background:linear-gradient(90deg,#d9a21b,#c8641e,#b0003a,#c2668e,#3e1f5c,#0033a0)"></div>
+      <div class="ends"><span>warm: yellow base</span><span>cool: blue base</span></div>
+      <p style="font-size:.9rem;margin:8px 0 0">Not hue itself, but the <i>undertone</i>: a red can be orange-red (warm) or blue-red (cool). Think of it as the sign of the shift toward yellow vs blue.</p>
+    </div>
+    <div class="axis">
+      <h3>Value (lightness)</h3>
+      <div class="bar" style="background:linear-gradient(90deg,#fff4d6,#c9d7ee,#7c8ea3,#3f5f8c,#1a2b5f,#0b0b0f)"></div>
+      <div class="ends"><span>light (L≈0.9)</span><span>deep (L≈0.2)</span></div>
+      <p style="font-size:.9rem;margin:8px 0 0">How much white/black is mixed in. ~ OKLCH <code>L</code>.</p>
+    </div>
+    <div class="axis">
+      <h3>Chroma (saturation)</h3>
+      <div class="bar" style="background:linear-gradient(90deg,#8a8f99,#8c9e91,#7fa196,#2bb5a8,#00c2a8)"></div>
+      <div class="ends"><span>soft / muted</span><span>bright / clear</span></div>
+      <p style="font-size:.9rem;margin:8px 0 0">How much grey is mixed in. ~ OKLCH <code>C</code>.</p>
+    </div>
+  </div>
+
+  <h2>2. The 4-season model (v1)</h2>
+  <p>Classic model: temperature is one bit, and value + chroma are collapsed into a second bit
+  ("light &amp; bright" vs. "dark / muted"), which historically skewed the pairing. In practice each season is a corner of the cube:</p>
+  <table>
+    <tr><th>Season</th><th>Temperature</th><th>Value</th><th>Chroma</th><th>One-liner</th></tr>
+    <tr><td><b>Spring</b></td><td>warm</td><td>light</td><td>bright</td><td>clear, sunny, fresh — like saturated pastels with yellow in them</td></tr>
+    <tr><td><b>Summer</b></td><td>cool</td><td>light</td><td>soft</td><td>greyed, blue-based, low contrast — like a hazy day</td></tr>
+    <tr><td><b>Autumn</b></td><td>warm</td><td>dark-ish</td><td>soft</td><td>earthy, golden, muted — spices, moss, rust</td></tr>
+    <tr><td><b>Winter</b></td><td>cool</td><td>dark-ish</td><td>bright</td><td>high contrast, pure, icy — black, white, jewel tones</td></tr>
+  </table>
+  <p>Observation: opposites on the diagonal (Spring ↔ Autumn share warmth, Summer ↔ Winter share coolness;
+  Spring ↔ Winter share brightness; Summer ↔ Autumn share softness).</p>
+
+  <h2>3. The 12-season model (v2): dominant + secondary axis</h2>
+  <p>v1 fails for people who don't sit near a corner. v2 fixes it by classifying on the <b>dominant</b> characteristic first,
+  then the secondary. Each of the 6 axis poles (light, deep, warm, cool, bright, soft) appears in exactly two seasons, so each
+  season gets 3 subtypes:</p>
+
+<pre><span class="c">// pseudo-code: 12-season classification</span>
+type Pole = "light" | "deep" | "warm" | "cool" | "bright" | "soft";
+
+function classify(p: Person): Season12 {
+  const dominant  = argmax(p.lightness, p.depth, p.warmth, p.coolness, p.clarity, p.softness);
+  const secondary = <span class="c">/* strongest remaining pole on a different axis */</span>;
+  return TABLE[dominant][secondary];
+}
+
+<span class="c">// The "True" subtypes have temperature as the dominant axis.
+// The other two in each season are transitional: they "flow" into a neighbour season.</span>
+</pre>
+
+  <table>
+    <tr><th>Subtype</th><th>Aliases</th><th>Dominant</th><th>Secondary</th><th>Borrows from</th></tr>
+    <tr><td>Light Spring</td><td>—</td><td>light</td><td>warm</td><td>Summer</td></tr>
+    <tr><td>True Spring</td><td>Warm Spring, pure Spring</td><td>warm</td><td>bright</td><td>— (pure)</td></tr>
+    <tr><td>Bright Spring</td><td>Clear Spring</td><td>bright</td><td>warm</td><td>Winter</td></tr>
+    <tr><td>Light Summer</td><td>—</td><td>light</td><td>cool</td><td>Spring</td></tr>
+    <tr><td>True Summer</td><td>Cool Summer</td><td>cool</td><td>soft</td><td>— (pure)</td></tr>
+    <tr><td>Soft Summer</td><td>Muted Summer</td><td>soft</td><td>cool</td><td>Autumn</td></tr>
+    <tr><td>Soft Autumn</td><td>Muted Autumn</td><td>soft</td><td>warm</td><td>Summer</td></tr>
+    <tr><td>True Autumn</td><td>Warm Autumn</td><td>warm</td><td>soft</td><td>— (pure)</td></tr>
+    <tr><td>Deep Autumn</td><td>Dark Autumn</td><td>deep</td><td>warm</td><td>Winter</td></tr>
+    <tr><td>Deep Winter</td><td>Dark Winter</td><td>deep</td><td>cool</td><td>Autumn</td></tr>
+    <tr><td>True Winter</td><td>Cool Winter</td><td>cool</td><td>bright</td><td>— (pure)</td></tr>
+    <tr><td>Bright Winter</td><td>Clear Winter</td><td>bright</td><td>cool</td><td>Spring</td></tr>
+  </table>
+  <p class="note"><b>Naming is not standardized.</b> Different schools (and languages) use different labels for the same buckets —
+  "true / warm / cool / pure", "bright / clear", "deep / dark", sometimes "early / late" or poetic names.
+  Don't map by name; map by <code>(dominant, secondary)</code> tuple — that's the stable key.
+  There are also 16- and 18-type variants that split further; same idea, finer quantization.</p>
+
+  <h3 style="margin-top:28px">The ring topology</h3>
+  <p>Arrange the 12 subtypes in a cycle: neighbours share the dominant pole. It's a circular linked list where each season's
+  edge subtypes connect to the adjacent season.</p>
+  <div class="ring" id="ring"></div>
+  <div class="ring-legend">… Bright Winter ↔ Bright Spring (shared: bright) · Light Spring ↔ Light Summer (light) · Soft Summer ↔ Soft Autumn (soft) · Deep Autumn ↔ Deep Winter (deep) …</div>
+
+  <h2>4. Reference palettes</h2>
+  <p>Example swatches per subtype (illustrative, not canonical — every vendor ships slightly different ones).
+  Hover for hex, click to copy. Under each palette: mean OKLCH lightness <code>L̄</code> and chroma <code>C̄</code>,
+  computed live in JS from the hex values — notice how Light/Deep differ on <code>L̄</code> and Bright/Soft on <code>C̄</code>.</p>
+  <div id="palettes"></div>
+
+  <h2>5. Seasons as a vector space</h2>
+  <p>Formalize it. Every person maps to a point <code>x = (t, v, c) ∈ [-1, 1]³</code>:</p>
+  <table>
+    <tr><th>Component</th><th>−1</th><th>+1</th><th>Rough physical correlate</th></tr>
+    <tr><td><code>t</code> temperature</td><td>cool (pink / blue-red / ash)</td><td>warm (golden / peach / copper)</td><td>hue angle of skin &amp; hair in CIELAB a*b* plane (see §8: this is the weak one)</td></tr>
+    <tr><td><code>v</code> value</td><td>light</td><td>deep</td><td>CIELAB L* of hair, brows, iris, skin</td></tr>
+    <tr><td><code>c</code> chroma</td><td>soft / muted</td><td>bright / clear</td><td>skin &amp; iris chroma + hair/skin/eye contrast</td></tr>
+  </table>
+  <p>Each of the 12 subtypes is a hand-placed centroid <code>μₖ</code>; dominant pole at magnitude 1, secondary ≈ 0.5,
+  transitional subtypes ≈ 0 on the axis their two parent seasons disagree on. Classification is nearest-centroid,
+  i.e. a <b>Voronoi partition</b> of the cube. A nicer output is a soft assignment:</p>
+<pre>p(k | x) = softmax( −‖x − μₖ‖² / τ )      <span class="c">// τ = "how sure are we" temperature</span>
+season   = argmax p(k | x)
+confidence margin = p(top1) − p(top2)      <span class="c">// small margin ⇒ two analysts will disagree</span></pre>
+
+  <p class="note"><b>Fun structural fact.</b> With signs <code>warm=+, deep=+, bright=+</code>, the four classic seasons are
+  Spring <code>(+,−,+)</code>, Summer <code>(−,−,−)</code>, Autumn <code>(+,+,−)</code>, Winter <code>(−,+,+)</code>.
+  All four satisfy <code>t·v·c &lt; 0</code>. The 4-season model only populates <b>4 of the 8 octants</b> (a tetrahedron).
+  A person who is e.g. <i>cool + deep + soft</i> or <i>warm + light + soft</i> has no native bucket and gets
+  snapped to the nearest one. The 12-season model mostly patches this by placing transitional types on the faces between
+  octants, but the <b>origin</b> (neutral on everything) is still equidistant from all centroids. Max entropy, no answer.</p>
+
+  <h3 style="margin-top:24px">Playground: nearest-centroid classifier</h3>
+  <div class="play">
+    <div class="panel">
+      <div class="presets" id="presets"></div>
+      <div class="slider"><label><span>t temperature</span><span id="tv">0.00</span></label>
+        <input type="range" id="t" min="-1" max="1" step="0.01" value="0.6">
+        <div class="ends"><span>cool</span><span>warm</span></div></div>
+      <div class="slider"><label><span>v value</span><span id="vv">0.00</span></label>
+        <input type="range" id="v" min="-1" max="1" step="0.01" value="0.3">
+        <div class="ends"><span>light</span><span>deep</span></div></div>
+      <div class="slider"><label><span>c chroma</span><span id="cv">0.00</span></label>
+        <input type="range" id="c" min="-1" max="1" step="0.01" value="-0.5">
+        <div class="ends"><span>soft</span><span>bright</span></div></div>
+      <div class="slider"><label><span>τ softmax temperature</span><span id="tauv">0.30</span></label>
+        <input type="range" id="tau" min="0.05" max="1" step="0.01" value="0.3"></div>
+      <div class="kv" id="verdict"></div>
+      <div class="kv" id="margin"></div>
+      <div class="kv" id="entropy"></div>
+      <div class="sw" id="pick" style="margin-top:10px;max-width:260px"></div>
+    </div>
+    <div class="panel">
+      <div id="probs"></div>
+      <svg id="tvplot" viewBox="0 0 360 260" width="100%" style="margin-top:12px"></svg>
+      <div class="stats">projection onto (t, v); dot size ∝ c + 1.2; black ring = you</div>
+    </div>
+  </div>
+
+  <h2>6. Detection: from face to feature vector</h2>
+  <p class="note"><b>Scope:</b> fair-to-olive European skin, roughly Fitzpatrick I–IV. Feature ranges and the
+  reliability of cues like "vein colour" or "burn vs tan" differ for deeper skin tones, and the classic system was largely built
+  around light skin and is often criticized for fitting deeper tones poorly. That's out of scope here.</p>
+
+  <h3 style="margin-top:20px">Acquisition (the boring part that matters most)</h3>
+  <ol>
+    <li>Daylight-balanced light (~5500–6500 K, high CRI), no coloured walls bouncing light, no makeup, natural hair colour (or use roots/brows).</li>
+    <li>Include a <b>grey card or colour checker</b> in frame; white-balance and colour-correct to it. Without this, a phone's auto-WB will "correct away" exactly the warm/cool signal you're trying to measure.</li>
+    <li>Segment regions (face landmarks → cheek, forehead, jaw patches; hair mask; iris mask). Drop specular highlights and shadowed pixels; take the median.</li>
+    <li>Convert to CIELAB (D65). Everything below is in L*, a* (green−/red+), b* (blue−/yellow+), C* = √(a²+b²), h = atan2(b*, a*).</li>
+  </ol>
+
+  <h3 style="margin-top:20px">Feature → axis contribution</h3>
+  <table>
+    <tr><th>Feature</th><th>Measured as</th><th>t</th><th>v</th><th>c</th><th>Notes</th></tr>
+    <tr><td>Skin undertone</td><td>skin h, a*, b* (cheek, jaw)</td><td>●●●</td><td>·</td><td>·</td><td>higher b*/a* ratio ⇒ "warmer". Redness (a*) fluctuates with blood flow, rosacea, temperature.</td></tr>
+    <tr><td>Skin depth</td><td>skin L*</td><td>·</td><td>●●</td><td>·</td><td>in this population, mostly light; tan shifts it seasonally</td></tr>
+    <tr><td>Skin clarity</td><td>local variance of a*, b* (evenness), translucency</td><td>·</td><td>·</td><td>●</td><td>even, "porcelain" skin reads clear; diffuse, beige-matte skin reads soft</td></tr>
+    <tr><td>Hair colour (natural)</td><td>hair L*, h; hair "level" 1 (black) – 10 (lightest blonde)</td><td>●●</td><td>●●●</td><td>●</td><td>golden/copper/red ⇒ warm; ash/mousy/smoky ⇒ cool or soft. Greying lowers chroma and raises L*.</td></tr>
+    <tr><td>Eyebrows &amp; lashes</td><td>brow L*, h</td><td>●</td><td>●●</td><td>·</td><td>best proxy for natural depth when hair is dyed or grey</td></tr>
+    <tr><td>Iris colour</td><td>iris h, C*, presence of golden/amber flecks</td><td>●●</td><td>●</td><td>●●</td><td>gold flecks / hazel ⇒ warm; grey-blue, icy blue ⇒ cool; saturated, sharply patterned ⇒ bright; grey-green with blurred pattern ⇒ soft</td></tr>
+    <tr><td>Eye contrast</td><td>ΔL(iris, sclera), dark limbal ring</td><td>·</td><td>·</td><td>●●</td><td>crisp eyes are the single strongest "bright" cue</td></tr>
+    <tr><td>Overall contrast</td><td>ΔL(hair, skin), ΔL(brow, skin)</td><td>·</td><td>●</td><td>●●●</td><td>high ⇒ Winter / Bright; low ⇒ Summer / Soft / Light</td></tr>
+    <tr><td>Freckles</td><td>count / density</td><td>●</td><td>·</td><td>·</td><td>usually co-occur with warm (MC1R); weak signal on its own</td></tr>
+  </table>
+
+<pre><span class="c">// a deliberately simple linear scorer; weights are guesses, not fitted</span>
+t = 0.5·z(skin.h) + 0.3·z(hair.h) + 0.2·goldFlecks(iris)          <span class="c">// z() = standardized vs. population</span>
+v = 0.4·z(−hair.L) + 0.2·z(−brow.L) + 0.2·z(−iris.L) + 0.2·z(−skin.L)
+c = 0.4·z(ΔL(hair, skin)) + 0.3·z(iris.C) + 0.3·z(ΔL(iris, sclera)) − 0.2·z(skinVariance)
+return softmaxNearestCentroid(tanh([t, v, c]))</pre>
+
+  <h3 style="margin-top:20px">Typical phenotypes (fair-to-olive European)</h3>
+  <table>
+    <tr><th>Subtype</th><th>Hair (natural)</th><th>Eyes</th><th>Skin</th><th>Contrast</th></tr>
+    <tr><td>Light Spring</td><td>golden / strawberry / light warm blonde</td><td>light blue, aqua, light green</td><td>ivory-peach, translucent</td><td>low–medium</td></tr>
+    <tr><td>True Spring</td><td>golden blonde, strawberry, golden-red</td><td>warm blue, green, light hazel with gold</td><td>peachy, often freckled</td><td>medium</td></tr>
+    <tr><td>Bright Spring</td><td>medium–dark golden brown</td><td>vivid turquoise, bright green, clear blue</td><td>clear, warm-neutral</td><td>medium–high</td></tr>
+    <tr><td>Light Summer</td><td>ash blonde, light ash brown</td><td>light blue, grey-blue</td><td>pink-porcelain</td><td>low</td></tr>
+    <tr><td>True Summer</td><td>ash blonde → ash brown</td><td>grey-blue, cool blue, soft grey-green</td><td>pink-beige, flushes easily</td><td>low–medium</td></tr>
+    <tr><td>Soft Summer</td><td>"mousy" ash light-to-medium brown</td><td>grey-green, grey-blue, muted hazel</td><td>neutral-cool beige, sometimes olive-leaning</td><td>low</td></tr>
+    <tr><td>Soft Autumn</td><td>dark golden blonde, light warm brown</td><td>soft hazel, olive-green, muted brown</td><td>warm-neutral beige, sometimes olive</td><td>low</td></tr>
+    <tr><td>True Autumn</td><td>auburn, copper, red, warm chestnut</td><td>amber, hazel, warm brown, moss green</td><td>golden-ivory to golden-beige, freckles</td><td>medium</td></tr>
+    <tr><td>Deep Autumn</td><td>dark chestnut, dark brown with warm glints</td><td>dark brown, deep hazel</td><td>warm beige to olive</td><td>medium–high</td></tr>
+    <tr><td>Deep Winter</td><td>very dark brown, black</td><td>dark brown, black-brown</td><td>neutral-cool, sometimes olive</td><td>high</td></tr>
+    <tr><td>True Winter</td><td>dark brown / black, ashy</td><td>icy blue, dark brown, cool grey</td><td>cool porcelain or cool beige</td><td>high</td></tr>
+    <tr><td>Bright Winter</td><td>dark brown / black</td><td>bright blue, emerald, clear with strong limbal ring</td><td>clear, cool-neutral</td><td>very high</td></tr>
+  </table>
+  <p>Notice how often <b>olive</b> and <b>neutral</b> show up in the skin column. That's not an accident; see §8.</p>
+
+  <h2>7. How "testing" works (the measurement procedure)</h2>
+  <ol>
+    <li><b>Control the environment.</b> Neutral daylight (~5000–6500 K), no makeup, hair covered with a grey/white cloth, grey background. Same as calibrating a sensor before measuring.</li>
+    <li><b>A/B test drapes.</b> Hold two fabrics under the face, e.g. warm-gold vs cool-silver, then light vs dark, then bright vs muted. Observe the face, not the fabric.</li>
+    <li><b>Signals of a "pass":</b> skin looks even, shadows under eyes/around mouth shrink, eyes look clearer; the face is the focal point.</li>
+    <li><b>Signals of a "fail":</b> skin looks grey/sallow or ruddy, shadows deepen, the colour "wears you" (you notice the shirt before the person).</li>
+    <li><b>Binary search.</b> Determine temperature → find dominant axis → pick the subtype within the 2 candidates.</li>
+  </ol>
+  <p class="note"><b>Known failure modes:</b> selfies (auto white-balance and beauty filters destroy the signal), indoor warm LEDs (bias toward "warm"),
+  tans and hair dye (change the input but not the undertone), and confirmation bias of the analyst. Contrast level (difference
+  between hair, skin and eye value) is a useful secondary feature: high contrast → Winter / Bright types; low contrast → Summer / Soft types.</p>
+
+  <h2>8. Critique: the "neutral" problem, and what the science says</h2>
+  <p>The model's temperature axis is binary in spirit: cool = fair skin with pink / blue-red undertones; warm = peachy / golden skin.
+  Olive skin (greenish, greyish-yellow, typical across Southern Europe) doesn't fit, and neither does genuinely
+  "neutral" skin. This isn't a cosmetic edge case. It's a <b>dimensionality bug</b>.</p>
+
+  <h3 style="margin-top:20px">8.1 Skin chromaticity is 2-D; "temperature" is a lossy 1-D projection</h3>
+  <p>Skin colour is mostly produced by a few chromophores, each pushing CIELAB in its own direction:</p>
+  <ul>
+    <li><b>Melanin</b> (eumelanin + pheomelanin): lowers L*, raises b* (brown-yellow). Mostly genetic, plus tanning.</li>
+    <li><b>Haemoglobin</b> (oxy/deoxy): raises a* (red). Varies with blood flow, temperature, exercise, emotion, rosacea, time of day.</li>
+    <li><b>Carotenoids</b> (diet): raise b* (yellow). Measurably shift with fruit/vegetable intake over weeks (Stephen et&nbsp;al. and later work on carotenoid skin colouration).</li>
+  </ul>
+  <p>Image-analysis work has separated melanin and haemoglobin into roughly independent components of skin colour
+  (e.g. Tsumura et&nbsp;al., ICA on skin images, SIGGRAPH 2003). So the chromatic part of skin is at least a
+  <b>2-D signal (a*, b*)</b>, plus L*. "Warm vs cool" squeezes it to a scalar, and different stylists effectively use different projections:</p>
+
+  <div class="two">
+    <div class="panel"><svg id="abplot" viewBox="0 0 400 330" width="100%"></svg>
+      <div class="stats">illustrative values, not measurements. Dots are rendered in their actual Lab colour.</div></div>
+    <div class="panel" id="abtable"></div>
+  </div>
+  <p><b>Result:</b> depending on which 1-D metric you pick, the same olive skin ranks anywhere from <i>the warmest</i>
+  to <i>the coolest</i> of the four samples. Every 1-D metric throws away the <b>orthogonal residual</b>
+  (the dashed perpendicular in the plot), and that residual is exactly where olive lives: low redness, moderate
+  yellowness, lower lightness. Also note healthy skin essentially never has a* &lt; 0, so olive isn't literally green.
+  The "green" is perceptual: yellow at lower lightness with little red reads as olive (olive the colour <i>is</i> dark yellow),
+  further pushed by simultaneous contrast with surrounding colours.</p>
+
+  <h3 style="margin-top:20px">8.2 Other evidence-based problems</h3>
+  <table>
+    <tr><th>Issue</th><th>What's wrong</th><th>Engineer's framing</th></tr>
+    <tr><td>Validation</td><td>Seasonal analysis is largely absent from peer-reviewed literature; inter-rater agreement and test-retest reliability are rarely, if ever, measured. Different analysts routinely type the same person differently.</td><td>No test suite, no reported accuracy; the spec is defined by practitioners' intuition.</td></tr>
+    <tr><td>The vein test</td><td>Veins look blue because of how light scatters and is absorbed in skin at the vein's depth (Kienle et&nbsp;al., 1996), not because of an "undertone". Green vs blue appearance depends on vein depth, skin thickness and the surrounding skin colour.</td><td>Feature with a wrong causal model behind it.</td></tr>
+    <tr><td>Non-stationary input</td><td>a* changes with blood flow and inflammation; b* with diet and tan; L* with season and age. Redness from rosacea is easily misread as "cool".</td><td>Classifying on a signal with large intra-subject variance, from one sample.</td></tr>
+    <tr><td>Hard quantization</td><td>A person near a boundary (or near the origin) flips class with tiny measurement changes.</td><td>Should output a distribution with a confidence margin, not an argmax.</td></tr>
+    <tr><td>Domain coverage</td><td>4 seasons cover 4/8 octants; no bucket for neutral-everything (§5).</td><td>Out-of-distribution inputs silently snapped to nearest class.</td></tr>
+    <tr><td>Measurement conditions</td><td>Light source (CCT, CRI), metamerism of fabrics, phone auto-white-balance, beauty filters.</td><td>Uncalibrated sensor; the bias is larger than the effect being measured.</td></tr>
+    <tr><td>Population bias</td><td>Developed on and for light-skinned Western clients; the categories stretch poorly to deeper and to olive skin.</td><td>Training-set bias.</td></tr>
+  </table>
+
+  <h3 style="margin-top:20px">8.3 What draping is <i>probably</i> actually measuring</h3>
+  <p>There is a real, well-documented mechanism under the folklore: <b>simultaneous contrast</b> (Chevreul, 1839).
+  A colour placed next to skin pushes the <i>perceived</i> skin colour away from itself in hue, chroma and lightness:</p>
+  <ul>
+    <li>Next to a strongly saturated colour, skin looks <b>less saturated</b> (greyer, "washed out").</li>
+    <li>Next to a green or teal, skin looks <b>redder</b>; next to orange/yellow, skin looks <b>less yellow</b>, more grey/blue.</li>
+    <li>Next to a very dark colour, light skin looks lighter, and the dark-circle/shadow contrast gets amplified.</li>
+  </ul>
+  <p>Separately, face-perception research links perceived health and youth to <b>skin colour evenness</b>
+  (Fink et&nbsp;al., 2006), to slightly increased <b>redness and yellowness</b> (Stephen et&nbsp;al., 2009), and attractiveness
+  to <b>facial contrast</b> between features and skin (Russell, 2009). Put together, a testable reformulation is:</p>
+<pre><span class="c">// v3: no buckets. Score each garment colour g for a specific face f.</span>
+shift(g, f)  = induced perceptual shift of skin colour (CIELAB) caused by g, via a contrast model
+score(g, f)  = + w1·Δ(evenness) + w2·Δ(healthy a*,b*) + w3·match(contrast(g, f), contrast(f)) − w4·Δ(shadow visibility)
+palette(f)   = top-N colours by score(g, f)
+season(f)    = nearest named palette, reported with confidence  <span class="c">// kept only as a human-readable label</span></pre>
+  <p>In this model "neutral" and "olive" are not special cases. They're just points in a continuous space, and the
+  recommended palette is whatever the scoring function returns. For example, olive skin has little redness to spare.
+  A pure contrast model predicts that large areas of saturated red/magenta next to it subtract more perceived redness
+  (it reads greener and more sallow), while teal or green induces a slight red shift. That's a concrete prediction you can A/B-test
+  with blind ratings, and it may even contradict stylist lore, unlike "they're a Soft Autumn". (Caveat: for fine patterns
+  the visual system does the opposite, <i>assimilation</i>, so the model has to account for the scale of the colour region.)</p>
+
+  <p class="note"><b>Fair to the system:</b> the 12-season version partially handles neutrals already. The six
+  transitional subtypes (Light/Bright/Soft/Deep) sit at |t| ≈ 0.4, so a temperature-neutral person whose <i>other</i> axis
+  is strong gets a reasonable home. The unsolved case is a person who is mid on all three axes, plus the olive
+  residual that no 1-D temperature can represent. Some modern systems and most foundation ranges now add explicit
+  <b>neutral</b> and <b>olive</b> undertone categories, which amounts to admitting the temperature axis needs a second dimension.</p>
+
+  <h2>9. Skin and hair over time: tanning and greying</h2>
+  <p>Every model above treats a person as a constant vector <code>x</code>. Biologically it's a <b>time series</b>.
+  Skin changes with sun exposure (weeks), diet (weeks), blood flow (minutes) and age (years), and hair changes with sun and greying.
+  This section looks at the two largest drifts.</p>
+
+  <h3 style="margin-top:20px">9.1 Skin colour, layer by layer</h3>
+  <table>
+    <tr><th>Layer</th><th>Chromophore</th><th>Effect in CIELAB</th><th>Time scale</th></tr>
+    <tr><td>Stratum corneum (outermost)</td><td>Carotenoids (β-carotene, lycopene) from diet</td><td>b* ↑ (yellow-orange)</td><td>weeks</td></tr>
+    <tr><td>Epidermis</td><td>Melanin in melanosomes: <b>eumelanin</b> (brown-black) and <b>pheomelanin</b> (red-yellow)</td><td>L* ↓, b* ↑. It also <i>filters</i> everything below it.</td><td>baseline: genetic. Tan: days–months</td></tr>
+    <tr><td>Papillary dermis</td><td>Haemoglobin: oxy (bright red), deoxy (darker, bluish)</td><td>a* ↑ (redness)</td><td>minutes–hours (flush, cold, exercise)</td></tr>
+    <tr><td>Dermis</td><td>No pigment. Collagen scatters short wavelengths back.</td><td>bluish/whitish back-scatter, which makes shallow veins look blue</td><td>years (skin thins with age)</td></tr>
+    <tr><td>(minor)</td><td>Bilirubin</td><td>b* ↑</td><td>clinical only (jaundice)</td></tr>
+  </table>
+  <p>Dermatology separates <b>constitutive</b> pigmentation (genetic baseline, measured on sun-protected skin such as the inner upper arm)
+  from <b>facultative</b> pigmentation (UV-induced tan). Colour analysis implicitly wants the constitutive colour, but it analyses
+  the <i>face</i>, which is the most sun-exposed skin you have. A standard scalar for skin pigmentation is the
+  <b>Individual Typology Angle</b>:</p>
+<pre>ITA° = atan((L* − 50) / b*) · 180/π
+  &gt; 55 very light · 41–55 light · 28–41 intermediate · 10–28 tan · −30–10 brown · &lt; −30 dark</pre>
+  <p>ITA mixes L* and b*, so it's essentially a "melanin axis" reading. It's useful because tanning moves you along it, as the next section shows.</p>
+
+  <h3 style="margin-top:20px">9.2 What a tan does</h3>
+  <ul>
+    <li><b>Immediate pigment darkening</b> (minutes, mostly UVA): existing melanin oxidises. Greyish-brown, fades within hours.</li>
+    <li><b>Persistent pigment darkening</b> (hours–days): same mechanism, more stable.</li>
+    <li><b>Delayed tanning</b> (visible after ~3 days, builds over roughly 1–3 weeks, mostly UVB-driven): new melanin, largely eumelanin,
+      transferred to keratinocytes. Fades over weeks to months as the epidermis renews.</li>
+    <li><b>Burn first</b> (erythema): a* rises for days. Skin with MC1R loss-of-function variants (pheomelanin-dominant: red hair, freckles)
+      mostly burns and freckles rather than tans. That's literally what Fitzpatrick types I–II encode.</li>
+  </ul>
+  <p><b>Model.</b> Melanin absorption falls steeply with wavelength (roughly μ<sub>mel</sub>(λ) ∝ λ<sup>−3.3</sup>, as used in skin-optics models).
+  So a tan is approximately a Beer–Lambert filter applied to the existing reflectance:</p>
+<pre>R_tan(λ) = R(λ) · exp(−k · μ_mel(λ))       <span class="c">// k = amount of added melanin (dose)</span>
+<span class="c">// per sRGB channel at ~610 / 550 / 465 nm, relative absorption ≈ 0.41 : 0.57 : 1.00</span>
+<span class="c">// ⇒ blue is removed fastest ⇒ L* ↓, b* ↑, a* ≈ constant</span></pre>
+  <p>Run that on the four sample skins from §8 and you get the paths below (try the simulator in §9.6):</p>
+  <div class="two">
+    <div class="panel"><svg id="tanplot" viewBox="0 0 400 330" width="100%"></svg>
+      <div class="stats">tan paths, k = 0 → 1.2. Rendered in their actual colour. Illustrative model, not measurements.</div></div>
+    <div class="panel" id="tantable"></div>
+  </div>
+  <p><b>What falls out of the model:</b></p>
+  <ol>
+    <li><b>Everyone gets "warmer"</b> by hue angle, because a tan removes blue for everybody. A tan is a vector <i>added</i> to every skin, not a reveal of a hidden undertone.</li>
+    <li><b>Temperature differences compress.</b> The hue spread between pink and olive shrinks a lot. Tanned people are much harder to separate by temperature,
+      while L* differences persist. This is a plausible reason why colour analysts insist on analysing untanned skin.</li>
+    <li><b>Redness (a*) barely moves.</b> The haemoglobin signal survives under a tan, so it's the part of your "undertone" that stays readable.</li>
+    <li><b>Olive turns bronze.</b> Its a* stays low, but chroma rises and L* falls, so it reads as golden-brown instead of greyish-green.
+      There's also a likely second mechanism the 3-channel model doesn't capture: epidermal melanin <i>filters out the dermal contributions</i>
+      (bluish collagen back-scatter, veins, deoxy-haemoglobin). Those, mixed with carotenoid yellow, are a plausible source of pale olive skin's
+      greenish/greyish cast. The tan hides them.</li>
+  </ol>
+
+  <h3 style="margin-top:20px">9.3 Q: does tanning change the palette that matches you?</h3>
+  <p><b>Classical answer: no.</b> The season is defined as a fixed undertone, so you're analysed untanned.
+  <b>Extended-model answer: yes, temporarily.</b> In §8.3 garments act on the <i>currently visible</i> skin through simultaneous contrast,
+  and tan changes that skin. In vector terms, a tan applies an offset <code>Δx</code>:</p>
+  <table>
+    <tr><th>Axis</th><th>Effect of tan</th><th>Consequence</th></tr>
+    <tr><td><code>t</code> temperature</td><td>↑ (hue rotates toward yellow-orange)</td><td>Warm colours stop overpowering. Icy pastels and stark cool white start to look chalky.</td></tr>
+    <tr><td><code>v</code> value</td><td>↑ (skin L* drops)</td><td>Deeper colours stop looking heavy. Very light colours create more contrast than before.</td></tr>
+    <tr><td><code>c</code> chroma / contrast</td><td>skin chroma ↑. Contrast: <b>↓ for dark hair</b> (skin approaches hair), <b>↑ for light hair</b> (and sun-bleached hair lightens further)</td><td>Dark-haired people soften. Blondes get punchier and can wear brighter colours.</td></tr>
+  </table>
+  <p>Rule of thumb: a solid tan moves you about <b>one step around the ring</b> toward warm/deep (e.g. Soft Summer → Soft Autumn,
+  Soft Autumn → True/Deep Autumn, Light Spring → True Spring). Keep the base classification on untanned skin, and treat the tan as a seasonal
+  offset applied to the face-zone colours: <code>palette(x + Δx_tan)</code> in summer, <code>palette(x)</code> in winter.</p>
+
+  <h3 style="margin-top:20px">9.4 Q: is the tan a shortcut to detect your palette?</h3>
+  <p>As <b>system identification</b>, partly yes. A static photo is one sample. Tanning is a known input (UV) with an observable
+  response, and a step response reveals system parameters better than a single static reading. But you have to read the right parameters:</p>
+  <table>
+    <tr><th>Reading</th><th>Valid?</th><th>Why</th></tr>
+    <tr><td>"I tan nicely, so I'm warm"</td><td><b class="bad" style="color:#b00020">no</b></td><td>The tan warms everyone's hue (§9.2). Counter-examples go both ways: redheads (classically warm) burn pink, and many olive people typed as cool tan deeply.</td></tr>
+    <tr><td>Tan vs burn → melanin system</td><td><b style="color:#1d7a3a">yes</b></td><td>Easy tanning means a eumelanin-competent skin (Fitzpatrick III–IV): depth potential, usually darker hair/eyes, so higher <code>v</code>. Burn and freckle point to the pheomelanin / MC1R phenotype.</td></tr>
+    <tr><td><code>tan − pale</code> → your melanin vector</td><td><b style="color:#1d7a3a">yes</b></td><td>Two measurements separate the melanin direction from everything else. What stays <i>constant</i> across states is the non-melanin signal: rosiness (a*, haemoglobin) and carotenoid yellowness. That residual is the actual "undertone", and it's cleaner than any single-photo reading.</td></tr>
+    <tr><td>Which colours win when tanned vs pale</td><td><b style="color:#1d7a3a">yes</b></td><td>A natural A/B experiment. If warm colours win only when tanned, your palette tracks current skin (as the contrast model predicts), and you should keep a two-state palette.</td></tr>
+  </table>
+<pre><span class="c">// two-state protocol: same light, same camera, grey card, face + inner arm</span>
+pale = measure(endOfWinter)           <span class="c">// ≈ constitutive</span>
+tan  = measure(endOfSummer)           <span class="c">// constitutive + facultative</span>
+Δ    = tan − pale                     <span class="c">// expect ΔL&lt;0, Δb&gt;0, Δa≈0; |Δ| per sun exposure ≈ tanning capacity</span>
+undertone ≈ (pale.a, pale.b − β·melaninIndex(pale))   <span class="c">// what melanin doesn't explain: blood + carotenoids</span>
+x_winter = estimate(pale, hair_winter, eyes);  x_summer = estimate(tan, hair_summer, eyes)</pre>
+  <p class="note"><b>Don't tan to run the experiment.</b> A UV tan is a DNA-damage response. Use the tan you already get from normal
+  life (with sunscreen), or simulate it for draping with bronzer or self-tanner (DHA). DHA browns the stratum corneum, not the melanin layer,
+  and tends to be more orange, so it's only an approximation.</p>
+
+  <h3 style="margin-top:20px">9.5 Greying hair</h3>
+  <p><b>Mechanism.</b> Hair-follicle melanocytes decline with age (stem-cell exhaustion and oxidative stress), so new hairs grow with less pigment or none.
+  Unpigmented hair looks white or silver because keratin and internal air spaces scatter all wavelengths and nothing absorbs them. Over time it can
+  yellow (UV, oxidation, smoke, products).</p>
+  <p><b>Perception.</b> "Salt and pepper" is a fine-grained mixture, so at conversational distance you see its <b>spatial average</b>
+  (assimilation, §10.3). Averaging light happens in <i>linear</i> RGB, not in gamma-encoded hex or in Lab:</p>
+<pre>hair_perceived(p) = toSRGB( (1 − p) · linear(pigmented) + p · linear(white) )   <span class="c">// p = fraction of white hairs</span>
+<span class="c">// ⇒ L ↑, C ↓, hue → neutral.  Light warm brown → "mousy" ash at p ≈ 0.3–0.6 → silver at p ≈ 0.9</span></pre>
+  <p><b>Effect on the vector.</b> Hair was a major input to all three axes (§6), so greying moves <code>x</code> a lot:</p>
+  <ul>
+    <li><b>t → 0.</b> The warm cue from hair (golden/red glints) disappears. Slightly warm brown hair becomes neutral or cool-looking grey.
+      This is the "mice-like" stage, and it's exactly what the neutral problem from §8 looks like for hair.</li>
+    <li><b>v ↓ (lighter).</b> Hair L rises.</li>
+    <li><b>c usually ↓.</b> For dark hair on light skin, hair–skin contrast falls with every grey hair. For pale skin with fully white hair,
+      contrast can bottom out and then partially recover as the hair becomes a clean, light neutral.</li>
+    <li>Skin ages too: it tends to get less even and, in studies of light skin, somewhat yellower with age. That's another drift toward "soft".</li>
+  </ul>
+  <p>Net drift: toward the <b>Soft / Summer</b> region of the ring. A typical path is Deep Autumn → Soft Autumn → Soft Summer.
+  Practical consequence: <b>re-run the classifier with your current hair</b>. Dressing for the hair you had at 30 is a
+  stale cache. If you dye, the dye colour becomes the input (and the brows the tie-breaker).</p>
+
+  <h3 style="margin-top:20px">9.6 Simulator: tan and grey</h3>
+  <p>Toy estimator: <code>t</code> from skin hue angle, damped when redness a* is low (a crude version of the §8 2-D fix,
+  without which olive scores as "very warm"), plus hair warmth; <code>v</code> from weighted
+  lightness of hair, skin and eyes, <code>c</code> from hair–skin contrast and hair/eye chroma, then the §5 nearest-centroid classifier.
+  Hand-tuned, not fitted.</p>
+  <div class="play">
+    <div class="panel">
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font:13px var(--mono);align-items:center">
+        <label for="simskin">skin</label><select id="simskin"></select>
+        <label for="simhair">hair</label><select id="simhair"></select>
+        <label for="simeye">eyes</label><select id="simeye"></select>
+      </div>
+      <div class="slider"><label><span>tan (melanin k)</span><span id="tanv"></span></label>
+        <input type="range" id="simtan" min="0" max="1.2" step="0.01" value="0"></div>
+      <div class="kv">skin, tan 0 → 1.2</div><div id="tanstrip" class="stack" style="height:22px"></div>
+      <div class="slider"><label><span>grey fraction p</span><span id="greyv"></span></label>
+        <input type="range" id="simgrey" min="0" max="1" step="0.01" value="0"></div>
+      <div class="kv">hair, p 0 → 1</div><div id="greystrip" class="stack" style="height:22px"></div>
+      <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
+        <svg id="simface" viewBox="0 0 120 130" width="120"></svg>
+        <div id="simnums" style="font:12px var(--mono)"></div>
+      </div>
+    </div>
+    <div class="panel" id="simout"></div>
+  </div>
+
+  <h2>10. Colour theory, the perceptual version</h2>
+  <p>Classic colour theory (Goethe, Itten, Albers) is a set of empirical rules. Modern colour science explains most of them
+  with a mechanism in the visual system. Each rule below comes as <b>rule → mechanism → what it means on a body</b>.</p>
+
+  <h3 style="margin-top:20px">10.1 Clean vs muted is <i>relative</i> chroma</h3>
+  <p>In OKLCH, mixing paint maps to simple moves: <b>tint</b> (+white) raises L and lowers C, <b>shade</b> (+black) lowers L and C,
+  <b>tone</b> (+grey) lowers C at roughly constant L. But "clean" can't simply mean "high C", because the sRGB/pigment gamut
+  is lumpy. Yellow reaches its maximum chroma only at high L, blue and violet only at low L. The useful metric is:</p>
+<pre>relC(L, h, C) = C / Cmax(L, h)       <span class="c">// Cmax found by binary search on the sRGB gamut boundary</span>
+clean  ⇔ relC ≳ 0.7                  <span class="c">// "bright / clear" in season-speak</span>
+muted  ⇔ relC ≲ 0.45                 <span class="c">// "soft / dusty / toned"</span></pre>
+  <div class="panel" style="margin:12px 0">
+    <div id="relstrips"></div>
+    <div class="stats">Each row: fixed L and hue, chroma stepping from 10% to 100% of the gamut maximum. Number = relC. Computed live.</div>
+  </div>
+  <p>Two consequences that explain season lore:</p>
+  <ul>
+    <li><b>Light types can be clean, deep types can be clean, but not in every hue.</b> A clean light colour is a yellow, aqua or coral.
+      A clean dark colour is a royal blue, violet or blue-red. That's why Bright Spring palettes lean to yellow/coral/aqua and Deep/Bright Winter palettes lean to sapphire, emerald and magenta: they're simply where the gamut is.</li>
+    <li><b>Two ways to mute.</b> Mixing in grey keeps the hue and gives "dusty" colours (Summer). Mixing in the complement or brown
+      also nudges the hue toward ochre/olive and gives "earthy" colours (Autumn). Both lower relC; they differ in hue drift.</li>
+  </ul>
+
+  <h3 style="margin-top:20px">10.2 Itten's seven contrasts, with mechanisms</h3>
+  <table>
+    <tr><th>Contrast</th><th>Variable</th><th>Mechanism</th><th>On a body</th></tr>
+    <tr><td>Light–dark</td><td>ΔL</td><td>Luminance edges drive edge detection, figure–ground and fine detail. Achromatic vision has higher spatial resolution than chromatic vision.</td><td>The strongest structural signal. It decides how "graphic" an outfit reads from a distance.</td></tr>
+    <tr><td>Hue</td><td>Δh at high C</td><td>Several opponent channels firing at once.</td><td>Colour-blocking. Loud, playful.</td></tr>
+    <tr><td>Cold–warm</td><td>h toward blue vs orange</td><td>Learned associations plus the blue–yellow opponent channel.</td><td>The temperature axis of the season model.</td></tr>
+    <tr><td>Complementary</td><td>Δh ≈ 180°</td><td>The colours sit on opposite ends of the same opponent channel (red–green, blue–yellow), so each drives the other's channel the opposite way and the edge intensifies.</td><td>Counterpoint accents. "Eye pop" (e.g. copper next to blue eyes).</td></tr>
+    <tr><td>Simultaneous</td><td>context</td><td>Lateral inhibition / chromatic induction: a surround pushes the perceived centre <i>away</i> from itself.</td><td>The garment changes how your skin looks (§8.3).</td></tr>
+    <tr><td>Saturation</td><td>ΔrelC</td><td>Induction on the chroma dimension.</td><td>A muted colour next to a clean one reads dirtier and greyer, and the clean one reads louder. Mixing them near the face is risky.</td></tr>
+    <tr><td>Extension</td><td>area</td><td>Visual weight ≈ area × intensity. Balance needs a small area for a strong colour and a large area for a weak one.</td><td>Proportions (§10.5).</td></tr>
+  </table>
+
+  <h3 style="margin-top:20px">10.3 Other perceptual effects that matter for clothes</h3>
+  <table>
+    <tr><th>Effect</th><th>What happens</th><th>Practical consequence</th></tr>
+    <tr><td>Helmholtz–Kohlrausch</td><td>Saturated colours look brighter than greys of the same luminance.</td><td>A clean accent "weighs" more than its L suggests. Keep it smaller.</td></tr>
+    <tr><td>Irradiation illusion</td><td>Light areas on a dark ground look larger than equal dark areas on a light ground.</td><td>The mechanism behind "dark is slimming / light enlarges". Put the lighter value where you want more visual volume.</td></tr>
+    <tr><td>Assimilation (von Bezold)</td><td>For fine patterns, colours blend toward each other: the opposite of contrast.</td><td>A small print acts like its average colour from conversation distance. A large print acts like colour-blocking.</td></tr>
+    <tr><td>Bottom-up salience</td><td>Gaze goes first to regions of high local contrast in luminance, colour and orientation (Itti &amp; Koch saliency models).</td><td>The strongest contrast in the outfit is where people look first. Put it near the face unless you mean otherwise.</td></tr>
+    <tr><td>Gestalt similarity / continuity</td><td>Same-coloured regions group into one object. A continuous vertical region reads as one tall shape.</td><td>A "column" (top ≈ bottom in value) elongates. A strong horizontal value break cuts the body at that line and marks it.</td></tr>
+  </table>
+
+  <h3 style="margin-top:20px">10.4 Harmony as hue-angle constraints</h3>
+  <table>
+    <tr><th>Scheme</th><th>Constraint (chromatic colours only)</th><th>Energy</th></tr>
+    <tr><td>Monochrome</td><td>Δh ≈ 0, vary L and C</td><td>lowest, very cohesive</td></tr>
+    <tr><td>Analogous</td><td>all Δh ≲ 45°</td><td>low</td></tr>
+    <tr><td>Neutral + accent</td><td>one chromatic colour, the rest C ≈ 0</td><td>tunable by accent size</td></tr>
+    <tr><td>Complementary</td><td>Δh ≈ 180°</td><td>high</td></tr>
+    <tr><td>Split complementary</td><td>Δh ≈ 150° and 210° from the base</td><td>high, less tense</td></tr>
+    <tr><td>Triad</td><td>Δh ≈ 120° pairwise</td><td>highest</td></tr>
+  </table>
+  <p class="note"><b>Reality check from experiments.</b> Studies of two-colour combinations (e.g. Ou &amp; Luo, 2006; Schloss &amp; Palmer, 2011)
+  find, roughly, that harmony ratings rise with <b>hue similarity</b> and that pairs which differ in <b>lightness</b> tend to work well.
+  Complementary pairs are not the crowd favourite that colour-wheel theory implies. Translation: analogous colours plus lightness contrast is the
+  safe default. Complementary is a deliberate move, best in a small area.</p>
+
+  <h3 style="margin-top:20px">10.5 Proportion: Itten's contrast of extension</h3>
+  <p>Goethe assigned rough "light values" to pure hues: yellow 9, orange 8, red 6, green 6, blue 4, violet 3.
+  Itten's balanced areas are the inverse of those values: <b>yellow : violet = 1 : 3</b>, <b>orange : blue = 1 : 2</b>, <b>red : green = 1 : 1</b>.
+  Generalized:</p>
+<pre>weight(colour) ≈ f(C, |L − L_surround|)      <span class="c">// chroma and value contrast both add weight</span>
+balanced ⇔ area_i · weight_i ≈ const          <span class="c">// strong colour → small area</span>
+emphasis  = deliberately break the balance on one element</pre>
+  <p>The designer's <b>60 / 30 / 10</b> rule (base / main / accent) is the same idea as a default ratio: a low-weight base, a medium-weight main, and a high-weight accent in a small area.</p>
+
+  <h2>11. Designing an outfit with the extended model</h2>
+  <p>Combine the person model (§5–8) with the colour model (§10). An outfit is a list of colour regions:</p>
+<pre>Region = { colour: OKLab, area: fraction, faceDistance: 0..1 }    <span class="c">// 0 = touching the face</span>
+Person = { skin, hair, eyes: OKLab,  x = (t, v, c),  palette: OKLab[] }
+
+score(outfit, person) =
+    w1 · paletteFit(regions near face)           <span class="c">// §4: ΔE to the nearest palette colour, weighted by 1 − faceDistance</span>
+  + w2 · match(outfitValueContrast, personalValueContrast)   <span class="c">// |L_hair − L_skin| sets the "volume"</span>
+  + w3 · match(areaWeightedChroma, paletteChroma)            <span class="c">// clean types carry clean colours, soft types don't</span>
+  − w4 · cleanMutedClash                         <span class="c">// §10.2 saturation contrast</span>
+  + w5 · harmony(hue scheme)                     <span class="c">// §10.4</span>
+  + w6 · balance(area × weight)                  <span class="c">// §10.5</span>
+  + w7 · [argmax salience == intended focus]     <span class="c">// §10.3, usually the face</span></pre>
+
+  <h3 style="margin-top:20px">11.1 Matching vs counterpoint</h3>
+  <table>
+    <tr><th></th><th>Matching (echo)</th><th>Counterpoint</th></tr>
+    <tr><td>What</td><td>Repeat your own colours (eye, hair, skin-adjacent) or their hue neighbours. Similar L and C.</td><td>Oppose one of your colours in hue (complement) or in value.</td></tr>
+    <tr><td>Mechanism</td><td>Low-ΔE edges, Gestalt grouping: you and the outfit read as one coherent object.</td><td>High-ΔE edges, opponent-channel induction: both sides of the edge intensify, and salience rises.</td></tr>
+    <tr><td>Reads as</td><td>Cohesive, calm, "put together". Failure mode: bland, washed out (beige near beige skin has no edge, so the face loses definition).</td><td>Energetic, deliberate, focal. Failure mode: fragmented, "the clothes wear you".</td></tr>
+    <tr><td>Use it for</td><td>Large areas: base and main.</td><td>Small areas, placed where you want eyes to go: accent.</td></tr>
+    <tr><td>Examples</td><td>Brown eyes + chocolate/bronze. Ash hair + grey-blue. Redhead + rust, camel.</td><td>Blue eyes + copper/rust scarf. Green eyes + plum/burgundy. Redhead + teal.</td></tr>
+  </table>
+
+  <h3 style="margin-top:20px">11.2 Rules</h3>
+  <ol>
+    <li><b>Zone the body by distance to the face.</b> The face zone (collar, scarf, top, earrings, glasses) must be in palette. Below the waist,
+      palette fit matters much less, because those colours don't induce shifts on facial skin. That's where off-palette favourites can go.</li>
+    <li><b>Match outfit value contrast to personal contrast.</b> Personal contrast ≈ |L<sub>hair</sub> − L<sub>skin</sub>| (plus eye crispness).
+      Outfit contrast much higher than yours makes the clothes dominate. Much lower is calm, but can flatten high-contrast people.</li>
+    <li><b>Spend a chroma budget.</b> The area-weighted chroma of the outfit should be near the mean chroma of your palette. Bright types
+      can run a high budget, even in large areas. Soft types should get their counterpoint from <i>hue</i> at low chroma (sage vs terracotta), not from a loud colour.</li>
+    <li><b>Don't put clean next to muted near the face.</b> Saturation contrast makes the muted one look dirty and the face look duller. Pick one register per outfit, or separate them with a neutral.</li>
+    <li><b>Proportion by weight, not by count:</b> base ~50–70% (low weight: a palette neutral), main ~20–40% (matching), accent ~5–15% (counterpoint or the highest-chroma colour). The stronger the accent, the smaller it gets (§10.5).</li>
+    <li><b>Placement is attention.</b> Gaze goes to the highest local contrast. An accent at the collar frames the face, at the waist marks the waist, on shoes pulls attention down. A high-contrast horizontal break (white top, black trousers) marks that line. A column of similar value elongates.</li>
+    <li><b>Eyes are a free accent.</b> A small area of the complement of your iris hue near the face (scarf, earrings) raises perceived eye saturation through simultaneous contrast. Echoing the iris hue in a larger area gives a calmer, "matched" look.</li>
+    <li><b>Neutral / olive skin (§8):</b> score on the 2-D skin chroma, not on a warm/cool label. Keep large saturated reds, magentas and yellows away from the face, since they subtract the little redness or yellowness there is. Teals, deep greens and navy, which induce a slight red shift, are the safer large areas.</li>
+  </ol>
+
+  <h3 style="margin-top:20px">11.3 Recipes</h3>
+  <div id="recipes"></div>
+
+  <h3 style="margin-top:20px">11.4 Outfit lab</h3>
+  <p>Pick one of 12 example people (one per subtype), or choose <b>Custom</b> and set skin, hair and eye colours yourself. The season is then
+  estimated with the §9.6 estimator, so any point of the space works. Click a garment slot, then click a swatch. The metrics are the score terms above, computed in OKLab.
+  The weights and thresholds are heuristics I chose, not fitted to data. Use it to build intuition, not as an oracle.</p>
+  <div class="lab">
+    <div class="panel" style="text-align:center">
+      <select id="person" style="width:100%;margin-bottom:8px;font:13px var(--mono)"></select>
+      <div id="customcols" style="display:none;grid-template-columns:auto 1fr;gap:4px 8px;font:12px var(--mono);text-align:left;align-items:center;margin-bottom:8px">
+        <label for="cc_skin">skin</label><input type="color" id="cc_skin">
+        <label for="cc_hair">hair</label><input type="color" id="cc_hair">
+        <label for="cc_eye">eyes</label><input type="color" id="cc_eye">
+        <div id="customest" style="grid-column:1 / -1;color:var(--muted);font-size:11px"></div>
+      </div>
+      <svg id="figure" viewBox="0 0 220 400" width="100%" style="max-width:240px"></svg>
+    </div>
+    <div class="panel">
+      <div id="slots" style="margin-bottom:10px"></div>
+      <div class="slider"><label><span>accent size</span><span id="accv"></span></label>
+        <input type="range" id="accsize" min="0" max="1" step="0.01" value="0.55"></div>
+      <label style="font:13px var(--mono)">swatch source
+        <select id="source" style="font:13px var(--mono)"></select></label>
+      <div class="sw" id="labsw" style="grid-template-columns:repeat(6,1fr);margin-top:8px"></div>
+    </div>
+    <div class="panel" id="metrics" style="font-size:.9rem"></div>
+  </div>
+
+  <h2>12. Practical rules of thumb</h2>
+  <ul>
+    <li><b>Wear the palette near the face</b> (tops, scarves, glasses frames). Trousers/shoes matter much less — the "evaluation region" is the face.</li>
+    <li><b>Neutrals are per-season too:</b> Winter → black, pure white, charcoal, navy. Summer → soft white, grey-blue, rose-brown. Autumn → cream, camel, chocolate, olive. Spring → ivory, light camel, warm navy.</li>
+    <li><b>Getting 2 of 3 axes right</b> usually looks fine; the dominant axis is the one you must not violate.</li>
+    <li><b>Metals:</b> warm types → gold/brass/copper; cool types → silver/platinum; soft types → brushed/matte finishes.</li>
+  </ul>
+</main>
+<div id="toast"></div>
+
+<script>
+// ---- Data: season -> subtypes -> swatches ----
+const SEASONS = [
+  { name: "Spring", vec: "{warm, light, bright}", subs: [
+    { name: "Light Spring",  dom: "light",  sec: "warm",
+      c: ["#FFF4D6","#F9D3A8","#F7A99A","#FFE07A","#A8DDB5","#8FD3E8","#C9B7E8","#E8C39E"] },
+    { name: "True Spring",   dom: "warm",   sec: "bright",
+      c: ["#FFB000","#FF7F50","#FF6F3C","#7DC242","#2BB5A8","#3D9BE9","#E9C28A","#A0682E"] },
+    { name: "Bright Spring", dom: "bright", sec: "warm",
+      c: ["#FF3B5C","#FF6A00","#FFD500","#00B67A","#00A3E0","#6A3FD8","#FFFDF5","#1F2A5A"] },
+  ]},
+  { name: "Summer", vec: "{cool, light, soft}", subs: [
+    { name: "Light Summer",  dom: "light",  sec: "cool",
+      c: ["#F4F6FA","#C9D7EE","#E8BFD0","#A9CDB9","#C7B8E6","#9BB8D9","#E3A8B8","#8E9AAE"] },
+    { name: "True Summer",   dom: "cool",   sec: "soft",
+      c: ["#6E8FB8","#3F5F8C","#C2668E","#8E6FA8","#4F8F8F","#A3A9B5","#D88FA8","#2F3E5C"] },
+    { name: "Soft Summer",   dom: "soft",   sec: "cool",
+      c: ["#8A8F99","#7C8EA3","#B08C9B","#8C9E91","#6B6A80","#A89F9A","#5E6E7E","#C7B9B5"] },
+  ]},
+  { name: "Autumn", vec: "{warm, dark, soft}", subs: [
+    { name: "Soft Autumn",   dom: "soft",   sec: "warm",
+      c: ["#C9A27E","#C08667","#9C9A6A","#7FA196","#D8B98E","#8C6E5D","#C79A8A","#6E7E6E"] },
+    { name: "True Autumn",   dom: "warm",   sec: "soft",
+      c: ["#C8641E","#D9A21B","#6B7A2A","#8B4513","#1F6F6B","#A23B2A","#D2A86E","#4B5320"] },
+    { name: "Deep Autumn",   dom: "deep",   sec: "warm",
+      c: ["#4A2C21","#7B1E22","#8A5A00","#2F4F3A","#0F4C4C","#B4501B","#4E2A3A","#C9A441"] },
+  ]},
+  { name: "Winter", vec: "{cool, dark, bright}", subs: [
+    { name: "Deep Winter",   dom: "deep",   sec: "cool",
+      c: ["#0B0B0F","#1A2B5F","#7A0E2E","#004B3A","#3E1F5C","#B0003A","#E8EAF0","#2E3B4E"] },
+    { name: "True Winter",   dom: "cool",   sec: "bright",
+      c: ["#FFFFFF","#000000","#D10A3C","#0033A0","#00875A","#E3007A","#5B2A86","#C7D3E8"] },
+    { name: "Bright Winter", dom: "bright", sec: "cool",
+      c: ["#FF0F7B","#0047FF","#00C2A8","#F4F84A","#8B00FF","#E10600","#FFFFFF","#0A0A0A"] },
+  ]},
+];
+
+// ---- sRGB hex -> OKLCH (Björn Ottosson's OKLab) ----
+function hexToOklch(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const r = lin(n >> 16 & 255), g = lin(n >> 8 & 255), b = lin(n & 255);
+  const l = Math.cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b);
+  const m = Math.cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b);
+  const s = Math.cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b);
+  const L = 0.2104542553*l + 0.7936177850*m - 0.0040720468*s;
+  const A = 1.9779984951*l - 2.4285922050*m + 0.4505937099*s;
+  const B = 0.0259040371*l + 0.7827717662*m - 0.8086757660*s;
+  return { L, C: Math.hypot(A, B) };
+}
+
+// ---- Render palettes ----
+const root = document.getElementById("palettes");
+for (const season of SEASONS) {
+  const sec = document.createElement("section");
+  sec.className = "season";
+  sec.innerHTML = `<div class="head"><h3 style="font-size:1.2rem">${season.name}</h3><span class="vec">base vector = ${season.vec}</span></div>`;
+  const grid = document.createElement("div");
+  grid.className = "subs";
+  for (const sub of season.subs) {
+    const ok = sub.c.map(hexToOklch);
+    const mL = ok.reduce((a, x) => a + x.L, 0) / ok.length;
+    const mC = ok.reduce((a, x) => a + x.C, 0) / ok.length;
+    const card = document.createElement("div");
+    card.className = "sub-card";
+    card.innerHTML = `
+      <h3>${sub.name}</h3>
+      <div class="meta">(${sub.dom}, ${sub.sec})</div>
+      <div class="sw">${sub.c.map((h, i) =>
+        `<div style="background:${h}" data-hex="${h}" title="${h}"><span style="color:${ok[i].L > 0.65 ? "#111" : "#fff"}">${h}</span></div>`
+      ).join("")}</div>
+      <div class="stats">L̄ = ${mL.toFixed(2)} &nbsp; C̄ = ${mC.toFixed(3)}</div>`;
+    grid.appendChild(card);
+  }
+  sec.appendChild(grid);
+  root.appendChild(sec);
+}
+
+// ---- Render ring (ordered so neighbours share the dominant pole) ----
+const ORDER = ["Bright Spring","True Spring","Light Spring","Light Summer","True Summer","Soft Summer",
+               "Soft Autumn","True Autumn","Deep Autumn","Deep Winter","True Winter","Bright Winter"];
+const flat = Object.fromEntries(SEASONS.flatMap(s => s.subs.map(x => [x.name, x])));
+const ring = document.getElementById("ring");
+for (const name of ORDER) {
+  const sub = flat[name];
+  const rep = sub.c[name.startsWith("Light") ? 2 : 0];
+  const { L } = hexToOklch(rep);
+  const d = document.createElement("div");
+  d.style.background = rep;
+  d.style.color = L > 0.65 ? "#111" : "#fff";
+  d.textContent = name;
+  ring.appendChild(d);
+}
+
+// ---- §5 Centroids in (t, v, c): warm+, deep+, bright+ ----
+const CENTROIDS = {
+  "Light Spring":  [ 0.4, -1.0,  0.3], "True Spring":   [ 1.0, -0.4,  0.5], "Bright Spring": [ 0.4,  0.0,  1.0],
+  "Light Summer":  [-0.4, -1.0, -0.3], "True Summer":   [-1.0, -0.4, -0.5], "Soft Summer":   [-0.4,  0.0, -1.0],
+  "Soft Autumn":   [ 0.4,  0.0, -1.0], "True Autumn":   [ 1.0,  0.4, -0.5], "Deep Autumn":   [ 0.4,  1.0, -0.3],
+  "Deep Winter":   [-0.4,  1.0,  0.3], "True Winter":   [-1.0,  0.4,  0.5], "Bright Winter": [-0.4,  0.0,  1.0],
+};
+const PRESETS = {
+  "origin (neutral)": [0, 0, 0],
+  "olive-ish": [0.05, 0.35, -0.3],
+  "cool+deep+soft": [-0.6, 0.6, -0.6],
+  "classic redhead": [0.9, -0.1, -0.2],
+  "Snow White": [-0.8, 0.6, 0.7],
+};
+const $ = id => document.getElementById(id);
+const repColor = name => flat[name].c[name.startsWith("Light") ? 2 : 0];
+
+function classifyVec(x, tau) {
+  const d = Object.entries(CENTROIDS).map(([k, m]) =>
+    [k, (x[0]-m[0])**2 + (x[1]-m[1])**2 + (x[2]-m[2])**2]);
+  const ex = d.map(([k, dd]) => [k, Math.exp(-dd / tau)]);
+  const Z = ex.reduce((a, [, e]) => a + e, 0);
+  const p = ex.map(([k, e]) => [k, e / Z]).sort((a, b) => b[1] - a[1]);
+  const H = -p.reduce((a, [, q]) => a + (q > 0 ? q * Math.log(q) : 0), 0) / Math.log(p.length);
+  return { p, H };
+}
+
+const presetBox = $("presets");
+for (const [name, x] of Object.entries(PRESETS)) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = () => { ["t","v","c"].forEach((id, i) => $(id).value = x[i]); updatePlay(); };
+  presetBox.appendChild(b);
+}
+
+function updatePlay() {
+  const x = ["t","v","c"].map(id => +$(id).value);
+  const tau = +$("tau").value;
+  $("tv").textContent = x[0].toFixed(2); $("vv").textContent = x[1].toFixed(2);
+  $("cv").textContent = x[2].toFixed(2); $("tauv").textContent = tau.toFixed(2);
+  const { p, H } = classifyVec(x, tau);
+  $("verdict").innerHTML = `argmax → <b>${p[0][0]}</b>`;
+  const margin = p[0][1] - p[1][1];
+  $("margin").textContent = `margin p1−p2 = ${margin.toFixed(3)}${margin < 0.1 ? "  ⚠ ambiguous" : ""}`;
+  $("entropy").textContent = `normalized entropy H = ${H.toFixed(3)}  (1.0 = no information)`;
+  $("pick").innerHTML = flat[p[0][0]].c.map(h => `<div style="background:${h}" data-hex="${h}" title="${h}"></div>`).join("");
+  $("probs").innerHTML = p.slice(0, 6).map(([k, q]) =>
+    `<div class="prob"><span>${k}</span><div class="track"><div class="fill" style="width:${(q*100).toFixed(1)}%;background:${repColor(k)}"></div></div><span>${(q*100).toFixed(1)}%</span></div>`
+  ).join("");
+
+  // (t, v) scatter
+  const W = 360, Hh = 260, pad = 30;
+  const sx = t => pad + (t + 1.15) / 2.3 * (W - 2*pad);
+  const sy = v => pad + (v + 1.15) / 2.3 * (Hh - 2*pad);   // light at top, deep at bottom
+  let s = `<line x1="${sx(0)}" y1="${pad-10}" x2="${sx(0)}" y2="${Hh-pad+10}" stroke="#bbb"/>
+           <line x1="${pad-10}" y1="${sy(0)}" x2="${W-pad+10}" y2="${sy(0)}" stroke="#bbb"/>
+           <text x="${pad-8}" y="${Hh-6}" font-size="10" fill="#777">cool</text>
+           <text x="${W-pad-18}" y="${Hh-6}" font-size="10" fill="#777">warm</text>
+           <text x="${sx(0)+4}" y="${pad-14}" font-size="10" fill="#777">light</text>
+           <text x="${sx(0)+4}" y="${Hh-pad+20}" font-size="10" fill="#777">deep</text>`;
+  for (const [k, m] of Object.entries(CENTROIDS)) {
+    const r = 5 + (m[2] + 1.2) * 4;
+    const jitter = k.startsWith("Bright") || k.startsWith("Soft") ? (m[2] > 0 ? -10 : 10) : 0;
+    s += `<circle cx="${sx(m[0])}" cy="${sy(m[1]) + jitter}" r="${r}" fill="${repColor(k)}" stroke="#0002"/>
+          <text x="${m[0] > 0.6 ? sx(m[0]) - r - 3 : sx(m[0]) + r + 3}" text-anchor="${m[0] > 0.6 ? "end" : "start"}" y="${sy(m[1]) + jitter + 3}" font-size="9" fill="#333">${k}</text>`;
+  }
+  s += `<circle cx="${sx(x[0])}" cy="${sy(x[1])}" r="${5 + (x[2]+1.2)*4}" fill="none" stroke="#000" stroke-width="2.5"/>`;
+  $("tvplot").innerHTML = s;
+}
+["t","v","c","tau"].forEach(id => $(id).addEventListener("input", updatePlay));
+updatePlay();
+
+// ---- §8 a*b* plane: 1-D projections of skin chromaticity ----
+function labToHex(L, a, b) {
+  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+  const inv = t => t > 6/29 ? t**3 : 3 * (6/29)**2 * (t - 4/29);
+  const X = 0.95047 * inv(fx), Y = inv(fy), Z = 1.08883 * inv(fz);
+  const lin = [ 3.2404542*X - 1.5371385*Y - 0.4985314*Z,
+               -0.9692660*X + 1.8760108*Y + 0.0415560*Z,
+                0.0556434*X - 0.2040259*Y + 1.0572252*Z];
+  return "#" + lin.map(v => {
+    v = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1/2.4) - 0.055;
+    return Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, "0");
+  }).join("");
+}
+const SKIN = [
+  { name: "pink (cool)",   L: 68, a: 14, b: 10 },
+  { name: "peach (warm)",  L: 68, a: 12, b: 20 },
+  { name: "beige",         L: 65, a: 10, b: 15 },
+  { name: "olive",         L: 58, a:  6, b: 17 },
+];
+{
+  const pink = SKIN[0], peach = SKIN[1];
+  let ux = peach.a - pink.a, uy = peach.b - pink.b; const n = Math.hypot(ux, uy); ux /= n; uy /= n;
+  const cx = (pink.a + peach.a) / 2, cy = (pink.b + peach.b) / 2;
+  const proj = s => (s.a - cx) * ux + (s.b - cy) * uy;
+  const perp = s => (s.a - cx) * uy - (s.b - cy) * ux;
+
+  const W = 400, H = 330, pad = 36, amax = 20, bmax = 25;
+  const X = a => pad + a / amax * (W - 2*pad), Y = b => H - pad - b / bmax * (H - 2*pad);
+  let s = `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(amax)}" y2="${Y(0)}" stroke="#999"/>
+           <line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(bmax)}" stroke="#999"/>
+           <text x="${X(amax)-60}" y="${Y(0)+24}" font-size="11" fill="#555">a* (redness) →</text>
+           <text x="${X(0)+4}" y="${Y(bmax)+4}" font-size="11" fill="#555">↑ b* (yellowness)</text>`;
+  for (let a = 0; a <= amax; a += 5) s += `<text x="${X(a)-4}" y="${Y(0)+12}" font-size="9" fill="#888">${a}</text>`;
+  for (let b = 5; b <= bmax; b += 5) s += `<text x="${X(0)-18}" y="${Y(b)+3}" font-size="9" fill="#888">${b}</text>`;
+  // the "temperature axis" through pink → peach, extended
+  const t0 = -9, t1 = 9;
+  s += `<line x1="${X(cx + ux*t0)}" y1="${Y(cy + uy*t0)}" x2="${X(cx + ux*t1)}" y2="${Y(cy + uy*t1)}" stroke="#4a4f5a" stroke-width="2"/>
+        <text x="${X(cx + ux*t1) + 4}" y="${Y(cy + uy*t1) + 4}" font-size="10" fill="#4a4f5a">"temperature" axis</text>`;
+  for (const p of SKIN) {
+    const col = labToHex(p.L, p.a, p.b);
+    const t = proj(p), fx = cx + ux*t, fy = cy + uy*t;
+    // hue-angle ray from origin
+    s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(p.a)}" y2="${Y(p.b)}" stroke="${col}" stroke-opacity=".5"/>`;
+    // perpendicular residual to the axis
+    s += `<line x1="${X(p.a)}" y1="${Y(p.b)}" x2="${X(fx)}" y2="${Y(fy)}" stroke="#c00" stroke-dasharray="3 3"/>`;
+    s += `<circle cx="${X(p.a)}" cy="${Y(p.b)}" r="11" fill="${col}" stroke="#0004"/>
+          <text x="${X(p.a) + (p.name === "olive" ? -48 : 14)}" y="${Y(p.b) + 4}" font-size="11" fill="#222">${p.name}</text>`;
+  }
+  $("abplot").innerHTML = s;
+
+  const metrics = [
+    ["hue angle h = atan2(b*, a*)", "°", p => Math.atan2(p.b, p.a) * 180 / Math.PI, "higher = warmer"],
+    ["yellowness b*", "", p => p.b, "higher = warmer"],
+    ["rosiness a* (folk: rosy = cool)", "", p => p.a, "higher = cooler"],
+    ["peach glow a* + b* (folk: warm = peachy)", "", p => p.a + p.b, "higher = warmer"],
+    ["projection on pink→peach axis", "", proj, "higher = warmer"],
+    ["⊥ residual (discarded)", "", perp, "not represented"],
+  ];
+  let tb = `<table style="margin:0"><tr><th>metric</th>${SKIN.map(s => `<th><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${labToHex(s.L,s.a,s.b)}"></span> ${s.name.split(" ")[0]}</th>`).join("")}<th>olive ranks as</th></tr>`;
+  for (const [label, unit, f, dir] of metrics) {
+    const vals = SKIN.map(f);
+    let verdict;
+    if (dir === "not represented") verdict = `<b>outlier</b> (|${Math.abs(vals[3]).toFixed(1)}| vs ≤${Math.max(...vals.slice(0,3).map(Math.abs)).toFixed(1)})`;
+    else {
+      const warmScore = dir === "higher = cooler" ? vals.map(v => -v) : vals;
+      const rank = [...warmScore].sort((a, b) => b - a).indexOf(warmScore[3]);
+      verdict = ["warmest", "2nd warmest", "2nd coolest", "coolest"][rank];
+    }
+    tb += `<tr><td>${label}<br><span style="color:var(--muted);font-size:.8em">${dir}</span></td>${vals.map(v => `<td class="mono">${v.toFixed(1)}${unit}</td>`).join("")}<td><b>${verdict}</b></td></tr>`;
+  }
+  tb += `<tr><td>L* (lightness)</td>${SKIN.map(s => `<td class="mono">${s.L}</td>`).join("")}<td>darkest</td></tr></table>`;
+  $("abtable").innerHTML = tb;
+}
+
+// ---- §10/§11 shared OKLab helpers ----
+function oklab(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const r = lin(n >> 16 & 255), g = lin(n >> 8 & 255), b = lin(n & 255);
+  const l = Math.cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b);
+  const m = Math.cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b);
+  const s = Math.cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b);
+  const L = 0.2104542553*l + 0.7936177850*m - 0.0040720468*s;
+  const A = 1.9779984951*l - 2.4285922050*m + 0.4505937099*s;
+  const B = 0.0259040371*l + 0.7827717662*m - 0.8086757660*s;
+  return { L, a: A, b: B, C: Math.hypot(A, B), h: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+}
+function oklchToRgb(L, C, h) {
+  const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
+  const l = (L + 0.3963377774*a + 0.2158037573*b) ** 3;
+  const m = (L - 0.1055613458*a - 0.0638541728*b) ** 3;
+  const s = (L - 0.0894841775*a - 1.2914855480*b) ** 3;
+  return [ 4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
+          -1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
+          -0.0041960863*l - 0.7034186147*m + 1.7076147010*s];
+}
+const inGamut = rgb => rgb.every(v => v >= -1e-4 && v <= 1 + 1e-4);
+function cmax(L, h) {
+  let lo = 0, hi = 0.5;
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; inGamut(oklchToRgb(L, mid, h)) ? lo = mid : hi = mid; }
+  return lo;
+}
+const relC = hex => { const o = oklab(hex); return o.C < 1e-4 ? 0 : Math.min(1, o.C / Math.max(1e-6, cmax(o.L, o.h))); };
+function rgbToHex(rgb) {
+  return "#" + rgb.map(v => {
+    v = Math.min(1, Math.max(0, v));
+    v = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1/2.4) - 0.055;
+    return Math.round(v * 255).toString(16).padStart(2, "0");
+  }).join("");
+}
+const dE = (p, q) => Math.hypot(p.L - q.L, p.a - q.a, p.b - q.b);
+const hueDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+// ---- §10.1 relative chroma strips ----
+{
+  const rows = [["yellow, light", 0.90, 100], ["coral, mid", 0.70, 35], ["teal, mid", 0.60, 190], ["blue, dark", 0.40, 264], ["violet, dark", 0.40, 300]];
+  $("relstrips").innerHTML = rows.map(([name, L, h]) => {
+    const cm = cmax(L, h);
+    const cells = [0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1].map(f => {
+      const hex = rgbToHex(oklchToRgb(L, cm * f * 0.999, h));
+      return `<div style="background:${hex};display:flex;align-items:end;justify-content:center;font:10px var(--mono);color:${L > 0.65 ? "#111" : "#fff"};padding-bottom:2px" data-hex="${hex}" title="${hex}">${f.toFixed(1)}</div>`;
+    }).join("");
+    return `<div style="display:grid;grid-template-columns:120px repeat(10,1fr) 80px;gap:3px;margin:3px 0;align-items:stretch;height:34px">
+      <span class="mono" style="font-size:12px;align-self:center">${name}</span>${cells}
+      <span class="mono" style="font-size:11px;align-self:center;color:var(--muted)">Cmax=${cm.toFixed(3)}</span></div>`;
+  }).join("") + `<div class="mono" style="font-size:11px;color:var(--muted);margin-top:4px">← muted (tone) … clean →</div>`;
+}
+
+// ---- §11.3 recipes ----
+const RECIPES = [
+  ["Bright Winter", [["#0A0A0A",60,"base"],["#0047FF",30,"main"],["#FF0F7B",10,"accent"]],
+   "High value contrast matches high personal contrast. Clean chroma throughout. The accent is a hue counterpoint to the blue, kept small because it's the heaviest colour (H–K effect)."],
+  ["True Summer", [["#A3A9B5",60,"base"],["#3F5F8C",30,"main"],["#C2668E",10,"accent"]],
+   "Cool, low-energy scheme with medium-low ΔL. Rose vs blue is ~100° apart: a mild contrast, not a complementary clash."],
+  ["Soft Autumn", [["#D8B98E",55,"base"],["#7FA196",35,"main"],["#C08667",10,"accent"]],
+   "Everything at low relC and low ΔL. The counterpoint (sage vs terracotta) is done with hue, not chroma, so the face stays the brightest thing."],
+  ["True Autumn (redhead)", [["#4B5320",50,"base"],["#D2A86E",35,"main"],["#1F6F6B",15,"accent"]],
+   "Olive and camel echo the hair and skin. Teal is the complement of copper hair, worn near the face so hair and eyes pop."],
+  ["Light Spring", [["#FFF4D6",60,"base"],["#8FD3E8",30,"main"],["#F7A99A",10,"accent"]],
+   "High L everywhere with low ΔL. Clean but light: these hues are where the gamut allows clean colours at high L."],
+  ["Olive / neutral, deep", [["#2E3B4E",55,"base"],["#0F4C4C",35,"main"],["#C9A441",10,"accent"]],
+   "Large areas in teal and navy induce a slight red shift on low-a* skin. Gold stays a small accent (jewellery-sized), so it doesn't yellow the whole face zone."],
+];
+$("recipes").innerHTML = RECIPES.map(([name, parts, why]) => `
+  <div class="recipe"><b>${name}</b>
+    <div class="stack">${parts.map(([hex, pct]) => `<div style="background:${hex};width:${pct}%" data-hex="${hex}" title="${hex} · ${pct}%"></div>`).join("")}</div>
+    <div style="font-size:.9rem">${parts.map(([, pct, role]) => `${role} ${pct}%`).join(" · ")}<br><span style="color:var(--muted)">${why}</span></div>
+  </div>`).join("");
+
+// ---- §11.4 outfit lab ----
+const NEUTRALS = ["#FFFFFF","#F4EFE6","#E3D9C6","#C2A27C","#B8B2A6","#8A8F99","#5A3E2B","#4A4A4F","#1F2A44","#000000"];
+// one example person per subtype, in ring order (§3); outfits follow the §11.2 rules
+const PEOPLE = {
+  "Golden-brown hair, turquoise eyes — Bright Spring": { season: "Bright Spring", skin: "#EFCDB4", hair: "#6B4528", eye: "#2FA58C",
+                                 outfit: { accent: "#FFD500", top: "#00A3E0", bottom: "#1F2A5A" } },
+  "Strawberry blonde, freckles — True Spring": { season: "True Spring", skin: "#F2CFAE", hair: "#C98A3E", eye: "#4F9A8E",
+                                 outfit: { accent: "#FF7F50", top: "#2BB5A8", bottom: "#A0682E" } },
+  "Golden blonde — Light Spring": { season: "Light Spring", skin: "#F3D5BD", hair: "#D9B275", eye: "#6FA8C8",
+                                 outfit: { accent: "#F7A99A", top: "#8FD3E8", bottom: "#E8C39E" } },
+  "Ash blonde, pink porcelain — Light Summer": { season: "Light Summer", skin: "#F2D6CF", hair: "#B8A58E", eye: "#8FA9C4",
+                                 outfit: { accent: "#E3A8B8", top: "#C9D7EE", bottom: "#8E9AAE" } },
+  "Ash brown, grey-blue eyes — True Summer": { season: "True Summer", skin: "#E6C3B5", hair: "#8A7663", eye: "#6F8CA8",
+                                 outfit: { accent: "#C2668E", top: "#6E8FB8", bottom: "#2F3E5C" } },
+  "Mousy ash brown — Soft Summer": { season: "Soft Summer", skin: "#DDBFAF", hair: "#7A6A5C", eye: "#7D8A86",
+                                 outfit: { accent: "#B08C9B", top: "#5E6E7E", bottom: "#A89F9A" } },
+  "Dark blonde, soft hazel — Soft Autumn": { season: "Soft Autumn", skin: "#DDBC9C", hair: "#8F6E4E", eye: "#7A7A4E",
+                                 outfit: { accent: "#C08667", top: "#D8B98E", bottom: "#7FA196" } },
+  "Redhead — True Autumn":     { season: "True Autumn",   skin: "#EBC3A4", hair: "#A0451F", eye: "#5E7A4A",
+                                 outfit: { accent: "#1F6F6B", top: "#D2A86E", bottom: "#4B5320" } },
+  "Olive skin, dark hair — Deep Autumn": { season: "Deep Autumn", skin: "#C3A07E", hair: "#3A2A20", eye: "#5A3E26",
+                                 outfit: { accent: "#C9A441", top: "#0F4C4C", bottom: "#2E3B4E" } },
+  "Near-black hair, dark eyes — Deep Winter": { season: "Deep Winter", skin: "#D9B49A", hair: "#1E1614", eye: "#3A2419",
+                                 outfit: { accent: "#B0003A", top: "#E8EAF0", bottom: "#3E1F5C" } },
+  "Porcelain, black hair — True Winter": { season: "True Winter", skin: "#EED6CC", hair: "#1B1716", eye: "#4A6E9A",
+                                 outfit: { accent: "#0033A0", top: "#FFFFFF", bottom: "#5B2A86" } },
+  "Dark hair, blue eyes — Bright Winter": { season: "Bright Winter", skin: "#E9C9B8", hair: "#2A1F1C", eye: "#2F6FB8",
+                                 outfit: { accent: "#FF0F7B", top: "#0A0A0A", bottom: "#0047FF" } },
+};
+const CUSTOM = "Custom… (pick skin / hair / eyes)";
+const BG = "#DCDCD8";
+const lab = { person: "Redhead — True Autumn", slot: "accent", outfit: null, acc: 0.55, source: null,
+             custom: { skin: "#B39572", hair: "#6B4A2F", eye: "#5A3E26" } };
+
+const personSel = $("person"), sourceSel = $("source");
+for (const k of Object.keys(PEOPLE)) personSel.add(new Option(k, k));
+personSel.add(new Option(CUSTOM, CUSTOM));
+personSel.value = lab.person;
+sourceSel.add(new Option("neutrals", "neutrals"));
+for (const k of Object.keys(flat)) sourceSel.add(new Option(k, k));
+
+// custom person: season estimated with the §9.6 estimator + §5 classifier, so any point of the space works
+function currentPerson() {
+  if (lab.person !== CUSTOM) return PEOPLE[lab.person];
+  const c = lab.custom;
+  const x = estimateX(hexToLin(c.skin), hexToLin(c.hair), c.eye);
+  const { p } = classifyVec(x, 0.3);
+  return { ...c, season: p[0][0], x, probs: p };
+}
+function setPerson(k) {
+  lab.person = k;
+  const isCustom = k === CUSTOM;
+  $("customcols").style.display = isCustom ? "grid" : "none";
+  const season = currentPerson().season;
+  // custom: start from the example outfit of the estimated season
+  lab.outfit = { ...(isCustom ? Object.values(PEOPLE).find(q => q.season === season) : PEOPLE[k]).outfit };
+  lab.source = season;
+  sourceSel.value = lab.source; renderLab();
+}
+for (const part of ["skin", "hair", "eye"]) {
+  const inp = $("cc_" + part);
+  inp.value = lab.custom[part];
+  inp.addEventListener("input", () => {
+    lab.custom[part] = inp.value;
+    const prev = lab.source, now = currentPerson().season;
+    if (prev !== "neutrals") { lab.source = now; sourceSel.value = now; }
+    renderLab();
+  });
+}
+personSel.onchange = () => setPerson(personSel.value);
+sourceSel.onchange = () => { lab.source = sourceSel.value; renderLab(); };
+$("accsize").addEventListener("input", e => { lab.acc = +e.target.value; renderLab(); });
+
+function geometry(acc) {
+  const aw = 34 + acc * 70, ah = 10 + acc * 30;
+  return {
+    accent: { w: aw, h: ah, x: 110 - aw / 2, y: 112, area: aw * ah },
+    top:    { area: 100 * 120 + 2 * 18 * 105 - aw * ah * 0.6 },
+    bottom: { area: 2 * 42 * 128 + 88 * 10 },
+  };
+}
+
+function renderLab() {
+  const P = currentPerson(), O = lab.outfit, G = geometry(lab.acc);
+  $("customest").innerHTML = P.probs
+    ? `estimated x = (${P.x.map(v => (v >= 0 ? "+" : "") + v.toFixed(2)).join(", ")})<br>` +
+      P.probs.slice(0, 3).map(([k, q]) => `${k} ${(q * 100).toFixed(0)}%`).join(" · ")
+    : "";
+  $("accv").textContent = lab.acc.toFixed(2);
+
+  // figure
+  const a = G.accent;
+  $("figure").innerHTML = `
+    <rect width="220" height="400" fill="${BG}"/>
+    <rect x="66" y="244" width="42" height="130" rx="6" fill="${O.bottom}"/>
+    <rect x="112" y="244" width="42" height="130" rx="6" fill="${O.bottom}"/>
+    <rect x="66" y="236" width="88" height="22" rx="4" fill="${O.bottom}"/>
+    <rect x="62" y="372" width="48" height="12" rx="5" fill="#3a3a3a"/>
+    <rect x="110" y="372" width="48" height="12" rx="5" fill="#3a3a3a"/>
+    <rect x="42" y="130" width="20" height="106" rx="9" fill="${O.top}"/>
+    <rect x="158" y="130" width="20" height="106" rx="9" fill="${O.top}"/>
+    <rect x="40" y="234" width="22" height="16" rx="7" fill="${P.skin}"/>
+    <rect x="158" y="234" width="22" height="16" rx="7" fill="${P.skin}"/>
+    <rect x="58" y="122" width="104" height="124" rx="16" fill="${O.top}"/>
+    <ellipse cx="110" cy="66" rx="40" ry="46" fill="${P.hair}"/>
+    <rect x="70" y="66" width="80" height="44" rx="10" fill="${P.hair}"/>
+    <rect x="100" y="98" width="20" height="22" fill="${P.skin}"/>
+    <ellipse cx="110" cy="74" rx="29" ry="35" fill="${P.skin}"/>
+    <path d="M80 56 Q110 30 140 56 L140 46 Q110 18 80 46Z" fill="${P.hair}"/>
+    <ellipse cx="99" cy="74" rx="6" ry="3.6" fill="#f6f4ef"/><circle cx="99" cy="74" r="3.2" fill="${P.eye}"/>
+    <ellipse cx="121" cy="74" rx="6" ry="3.6" fill="#f6f4ef"/><circle cx="121" cy="74" r="3.2" fill="${P.eye}"/>
+    <rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="6" fill="${O.accent}" stroke="#0001"/>`;
+
+  // slots
+  const labels = { accent: "accent (scarf, near face)", top: "top", bottom: "bottom" };
+  $("slots").innerHTML = Object.keys(labels).map(k =>
+    `<button class="slotbtn ${lab.slot === k ? "on" : ""}" data-slot="${k}"><i style="background:${O[k]}"></i>${labels[k]} <span style="margin-left:auto;color:var(--muted)">${O[k]}</span></button>`).join("");
+  $("slots").querySelectorAll("button").forEach(b => b.onclick = () => { lab.slot = b.dataset.slot; renderLab(); });
+
+  // swatches
+  const src = lab.source === "neutrals" ? NEUTRALS : flat[lab.source].c;
+  $("labsw").innerHTML = src.map(h => `<div style="background:${h}" data-pick="${h}" title="${h}"></div>`).join("");
+  $("labsw").querySelectorAll("[data-pick]").forEach(d => d.onclick = e => {
+    e.stopPropagation(); lab.outfit[lab.slot] = d.dataset.pick; renderLab(); });
+
+  $("metrics").innerHTML = labMetrics(P, O, G);
+}
+
+function verdict(cls, text) { return `<b class="${cls}">${text}</b>`; }
+
+function labMetrics(P, O, G) {
+  const sk = oklab(P.skin), hr = oklab(P.hair), ey = oklab(P.eye), bg = oklab(BG), white = oklab("#f6f4ef");
+  const slots = ["accent", "top", "bottom"];
+  const col = Object.fromEntries(slots.map(k => [k, oklab(O[k])]));
+  const area = Object.fromEntries(slots.map(k => [k, G[k].area]));
+  const totalA = slots.reduce((s, k) => s + area[k], 0);
+  const pal = flat[P.season].c.map(oklab);
+  const out = [];
+
+  // 1. palette fit (face zone weighted)
+  const faceW = { accent: 1, top: 0.7, bottom: 0.2 };
+  const fit = slots.map(k => {
+    const d = Math.min(...pal.map(p => dE(p, col[k])));
+    const cls = d < 0.06 ? "ok" : d < 0.12 ? "warn" : faceW[k] < 0.5 ? "warn" : "bad";
+    const word = d < 0.06 ? "in palette" : d < 0.12 ? "near palette" : faceW[k] < 0.5 ? "off palette (far from face: OK-ish)" : "off palette";
+    return `${k}: ${verdict(cls, word)} <span class="mono" style="color:var(--muted)">ΔE=${d.toFixed(3)}</span>`;
+  });
+  out.push(`<div class="m"><div><b>Palette fit</b> vs ${P.season}</div>${fit.join("<br>")}</div>`);
+
+  // 2. value contrast
+  const personal = Math.abs(hr.L - sk.L);
+  // pairwise ΔL, pairs involving the bottom (far from face) down-weighted
+  const pairW = { "accent-top": 1, "accent-bottom": 0.7, "top-bottom": 0.7 };
+  const outfitC = Math.max(...Object.entries(pairW).map(([pr, w]) => {
+    const [x, y] = pr.split("-"); return w * Math.abs(col[x].L - col[y].L); }));
+  const diff = outfitC - personal;
+  const vc = Math.abs(diff) < 0.15 ? verdict("ok", "matched") :
+             diff > 0 ? verdict("warn", "louder than you, clothes dominate") : verdict("warn", "flatter than you, calm, may look washed out");
+  out.push(`<div class="m"><b>Value contrast</b>: outfit ΔL=${outfitC.toFixed(2)} vs personal ΔL=${personal.toFixed(2)} → ${vc}</div>`);
+
+  // 3. chroma budget
+  const outC = slots.reduce((s, k) => s + col[k].C * area[k], 0) / totalA;
+  const palC = pal.reduce((s, p) => s + p.C, 0) / pal.length;
+  const r = outC / palC;
+  const cb = r > 1.4 ? verdict("warn", "over budget (loud for you)") : r < 0.5 ? verdict("warn", "under budget (subdued)") : verdict("ok", "within budget");
+  out.push(`<div class="m"><b>Chroma budget</b>: outfit C̄=${outC.toFixed(3)} vs palette C̄=${palC.toFixed(3)} (×${r.toFixed(2)}) → ${cb}</div>`);
+
+  // 4. clean vs muted clash in face zone
+  const chromatic = slots.filter(k => col[k].C > 0.04);
+  const rc = Object.fromEntries(chromatic.map(k => [k, relC(O[k])]));
+  const faceChrom = chromatic.filter(k => k !== "bottom");
+  const clash = faceChrom.some(k => rc[k] > 0.7) && faceChrom.some(k => rc[k] < 0.45);
+  out.push(`<div class="m"><b>Clean / muted</b>: ${chromatic.map(k => `${k} relC=${rc[k].toFixed(2)}`).join(", ") || "all neutral"} → ${
+    clash ? verdict("bad", "clean next to muted near face: the muted one reads dirty") : verdict("ok", "consistent register")}</div>`);
+
+  // 5. hue scheme
+  let scheme;
+  if (chromatic.length === 0) scheme = "all neutral (value-only outfit)";
+  else if (chromatic.length === 1) scheme = "neutral + one colour";
+  else {
+    const hs = chromatic.map(k => col[k].h);
+    const ds = []; for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) ds.push(hueDiff(hs[i], hs[j]));
+    const mx = Math.max(...ds), list = ds.map(d => Math.round(d) + "°").join(", ");
+    if (mx < 20) scheme = "monochrome";
+    else if (mx <= 50) scheme = "analogous";
+    else if (ds.length === 3 && ds.every(d => d > 90)) scheme = "triad / split-complementary";
+    else if (ds.some(d => d >= 150)) scheme = "complementary";
+    else if (ds.length === 1) scheme = "contrasting hues";
+    else scheme = "analogous pair + contrasting third";
+    scheme += ` <span class="mono" style="color:var(--muted)">Δh: ${list}</span>`;
+  }
+  out.push(`<div class="m"><b>Hue scheme</b> (chromatic garments): ${scheme}</div>`);
+
+  // 6. eye interplay
+  const near = ["accent", "top"].filter(k => col[k].C > 0.04);
+  let eye = "neutral garments near face: eyes neither echoed nor countered";
+  if (ey.C < 0.03) eye = "low-chroma eyes: interplay negligible";
+  else if (near.length) {
+    const d = Math.min(...near.map(k => hueDiff(col[k].h, ey.h)));
+    const dmax = Math.max(...near.map(k => hueDiff(col[k].h, ey.h)));
+    eye = dmax >= 140 ? verdict("ok", "counterpoint") + " near face (complement of iris raises perceived eye saturation)"
+        : d <= 35 ? verdict("ok", "echo") + " (iris hue repeated: calm, cohesive)"
+        : "no strong relation to iris hue";
+  }
+  out.push(`<div class="m"><b>Eyes</b>: ${eye}</div>`);
+
+  // 7. proportions vs visual weight (Itten extension)
+  // weight = area × chroma × lightness contrast against what the garment actually sits on (accent → top, others → background)
+  const surround = { accent: col.top, top: bg, bottom: bg };
+  const weight = Object.fromEntries(slots.map(k => [k, area[k] * (0.03 + col[k].C) * (0.4 + Math.abs(col[k].L - surround[k].L))]));
+  const totalW = slots.reduce((s, k) => s + weight[k], 0);
+  const bar = f => `<div class="stack">${slots.map(k => `<div style="background:${O[k]};width:${(f(k) * 100).toFixed(1)}%" title="${k} ${(f(k)*100).toFixed(0)}%"></div>`).join("")}</div>`;
+  const accW = weight.accent / totalW, accA = area.accent / totalA;
+  const bal = accW > 0.55 ? verdict("warn", "accent shouts: shrink it or mute it")
+            : accW < 0.06 ? verdict("warn", "accent disappears: enlarge it or raise its chroma/contrast")
+            : verdict("ok", "accent is small but visible");
+  out.push(`<div class="m"><b>Area</b> (accent ${(accA*100).toFixed(0)}%)${bar(k => area[k] / totalA)}
+    <b>Visual weight</b> (accent ${(accW*100).toFixed(0)}%)${bar(k => weight[k] / totalW)} → ${bal}</div>`);
+
+  // 8. attention: strongest local contrast + H–K chroma bonus; small face prior (faces attract gaze anyway)
+  const sal = {
+    face:   0.25 + Math.max(dE(hr, sk), dE(sk, col.accent), 0.7 * dE(ey, white)) + 0.8 * ey.C,
+    accent: Math.max(dE(sk, col.accent), dE(col.accent, col.top)) + 1.5 * col.accent.C,
+    top:    Math.max(dE(col.accent, col.top), dE(col.top, col.bottom), 0.6 * dE(col.top, bg)) + 1.0 * col.top.C,
+    bottom: 0.8 * Math.max(dE(col.top, col.bottom), 0.6 * dE(col.bottom, bg)) + 1.0 * col.bottom.C,
+  };
+  const rank = Object.entries(sal).sort((x, y) => y[1] - x[1]);
+  const first = rank[0][0];
+  const msg = first === "face" ? verdict("ok", "face") : first === "accent" ? verdict("ok", "accent at the collar (frames the face)")
+            : verdict("warn", first + " (the attention leaves the face)");
+  out.push(`<div class="m" style="border:none"><b>Gaze goes first to</b>: ${msg}<br><span class="mono" style="font-size:11px;color:var(--muted)">${rank.map(([k, v]) => `${k} ${v.toFixed(2)}`).join(" · ")}</span></div>`);
+  return out.join("");
+}
+setPerson(lab.person);
+
+// ---- §9 tanning & greying ----
+const lin8 = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const hexToLin = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map(lin8); };
+function labToLin(L, a, b) {
+  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+  const inv = t => t > 6/29 ? t**3 : 3 * (6/29)**2 * (t - 4/29);
+  const X = 0.95047 * inv(fx), Y = inv(fy), Z = 1.08883 * inv(fz);
+  return [ 3.2404542*X - 1.5371385*Y - 0.4985314*Z,
+          -0.9692660*X + 1.8760108*Y + 0.0415560*Z,
+           0.0556434*X - 0.2040259*Y + 1.0572252*Z];
+}
+function linToLab([r, g, b]) {
+  const X = (0.4124564*r + 0.3575761*g + 0.1804375*b) / 0.95047;
+  const Y =  0.2126729*r + 0.7151522*g + 0.0721750*b;
+  const Z = (0.0193339*r + 0.1191920*g + 0.9503041*b) / 1.08883;
+  const f = t => t > (6/29)**3 ? Math.cbrt(t) : t / (3 * (6/29)**2) + 4/29;
+  const L = 116 * f(Y) - 16, a = 500 * (f(X) - f(Y)), bb = 200 * (f(Y) - f(Z));
+  return { L, a, b: bb, h: (Math.atan2(bb, a) * 180 / Math.PI + 360) % 360, C: Math.hypot(a, bb) };
+}
+const MEL = [465/610, 465/550, 1].map(x => x ** 3.33);           // relative melanin absorption R:G:B
+const tanLin = (lin, k) => lin.map((v, i) => v * Math.exp(-k * MEL[i]));
+const greyLin = (lin, p, white = hexToLin("#E4E2DC")) => lin.map((v, i) => (1 - p) * v + p * white[i]);
+const ita = lab => Math.atan((lab.L - 50) / lab.b) * 180 / Math.PI;
+const itaClass = x => x > 55 ? "very light" : x > 41 ? "light" : x > 28 ? "intermediate" : x > 10 ? "tan" : x > -30 ? "brown" : "dark";
+
+const SIM_SKINS = {
+  "pink (cool)":       [68, 14, 10],
+  "peach (warm)":      [68, 12, 20],
+  "beige":             [65, 10, 15],
+  "olive / carotene":  [60,  6, 19],
+};
+const SIM_HAIR = {
+  "light warm brown": "#6B4A2F", "dark brown": "#3B2A20", "black": "#1B1716",
+  "ash blonde": "#A89A84", "golden blonde": "#C9A063", "copper red": "#A0451F",
+};
+const SIM_EYES = { "brown": "#5A3E26", "hazel": "#7A6A3A", "green": "#5E7A4A", "grey-blue": "#7D8C99", "blue": "#4F7FB5" };
+
+// tan paths plot + table
+{
+  const W = 400, H = 330, pad = 36, amax = 20, bmax = 32;
+  const X = a => pad + a / amax * (W - 2*pad), Y = b => H - pad - b / bmax * (H - 2*pad);
+  let s = `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(amax)}" y2="${Y(0)}" stroke="#999"/>
+           <line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(bmax)}" stroke="#999"/>
+           <text x="${X(amax)-60}" y="${Y(0)+24}" font-size="11" fill="#555">a* (redness) →</text>
+           <text x="${X(0)+4}" y="${Y(bmax)+4}" font-size="11" fill="#555">↑ b* (yellowness)</text>`;
+  for (let a = 0; a <= amax; a += 5) s += `<text x="${X(a)-4}" y="${Y(0)+12}" font-size="9" fill="#888">${a}</text>`;
+  for (let b = 5; b <= bmax; b += 5) s += `<text x="${X(0)-18}" y="${Y(b)+3}" font-size="9" fill="#888">${b}</text>`;
+  const rows = [];
+  for (const [name, lab0] of Object.entries(SIM_SKINS)) {
+    const base = labToLin(...lab0);
+    const pts = [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2].map(k => ({ k, lab: linToLab(tanLin(base, k)), hex: rgbToHex(tanLin(base, k)) }));
+    s += `<polyline points="${pts.map(p => `${X(p.lab.a)},${Y(p.lab.b)}`).join(" ")}" fill="none" stroke="#666" stroke-dasharray="2 2"/>`;
+    s += pts.map(p => `<circle cx="${X(p.lab.a)}" cy="${Y(p.lab.b)}" r="${p.k === 0 ? 9 : 6}" fill="${p.hex}" stroke="#0004"/>`).join("");
+    s += `<text x="${X(pts[0].lab.a) + 12}" y="${Y(pts[0].lab.b) + 4}" font-size="10" fill="#222">${name}</text>`;
+    rows.push([name, pts[0], pts[pts.length - 1]]);
+  }
+  $("tanplot").innerHTML = s;
+  const h0 = rows.map(r => r[1].lab.h), h1 = rows.map(r => r[2].lab.h);
+  $("tantable").innerHTML = `<table style="margin:0"><tr><th>skin</th><th>pale</th><th>tanned (k=1.2)</th><th>Δ</th></tr>` +
+    rows.map(([n, p0, p1]) => `<tr><td>${n}<br><span style="display:inline-block;width:28px;height:12px;background:${p0.hex}"></span><span style="display:inline-block;width:28px;height:12px;background:${p1.hex}"></span></td>
+      <td class="mono">L ${p0.lab.L.toFixed(0)}<br>a ${p0.lab.a.toFixed(1)}<br>b ${p0.lab.b.toFixed(1)}<br>h ${p0.lab.h.toFixed(0)}°<br>ITA ${ita(p0.lab).toFixed(0)}°</td>
+      <td class="mono">L ${p1.lab.L.toFixed(0)}<br>a ${p1.lab.a.toFixed(1)}<br>b ${p1.lab.b.toFixed(1)}<br>h ${p1.lab.h.toFixed(0)}°<br>ITA ${ita(p1.lab).toFixed(0)}°</td>
+      <td class="mono">ΔL ${(p1.lab.L - p0.lab.L).toFixed(0)}<br>Δa ${(p1.lab.a - p0.lab.a).toFixed(1)}<br>Δb ${(p1.lab.b - p0.lab.b).toFixed(1)}<br>Δh ${(p1.lab.h - p0.lab.h).toFixed(0)}°</td></tr>`).join("") +
+    `<tr><td colspan="4"><b>hue spread</b> across the four skins: pale ${(Math.max(...h0) - Math.min(...h0)).toFixed(0)}° → tanned ${(Math.max(...h1) - Math.min(...h1)).toFixed(0)}°</td></tr></table>`;
+}
+
+// simulator
+const sim = { skin: "olive / carotene", hair: "light warm brown", eye: "brown", tan: 0, grey: 0 };
+for (const [id, obj, key] of [["simskin", SIM_SKINS, "skin"], ["simhair", SIM_HAIR, "hair"], ["simeye", SIM_EYES, "eye"]]) {
+  const sel = $(id);
+  for (const k of Object.keys(obj)) sel.add(new Option(k, k));
+  sel.value = sim[key];
+  sel.onchange = () => { sim[key] = sel.value; renderSim(); };
+}
+$("simtan").addEventListener("input", e => { sim.tan = +e.target.value; renderSim(); });
+$("simgrey").addEventListener("input", e => { sim.grey = +e.target.value; renderSim(); });
+
+function estimateX(skinLin, hairLin, eyeHex) {
+  const sLab = linToLab(skinLin);
+  const s = oklab(rgbToHex(skinLin)), h = oklab(rgbToHex(hairLin)), e = oklab(eyeHex);
+  const clamp = v => Math.max(-1, Math.min(1, v));
+  const hairWarm = h.C < 0.015 ? 0 : Math.cos((h.h - 60) * Math.PI / 180) * Math.min(1, h.C / 0.06);
+  // 2-D fix from §8: hue angle alone calls olive 'very warm'; damp skin warmth when redness (a*) is low
+  const oliveDamp = Math.min(1, Math.max(0, sLab.a) / 10);
+  const t = clamp(0.6 * Math.tanh((sLab.h - 57) / 10) * oliveDamp + 0.4 * hairWarm);
+  const v = clamp((0.58 - (0.5 * h.L + 0.3 * s.L + 0.2 * e.L)) / 0.18);
+  const c = clamp((Math.abs(h.L - s.L) - 0.35) / 0.25 + (h.C - 0.04) * 6 + (e.C - 0.05) * 4);
+  return [t, v, c];
+}
+
+function renderSim() {
+  $("tanv").textContent = sim.tan.toFixed(2); $("greyv").textContent = sim.grey.toFixed(2);
+  const skin0 = labToLin(...SIM_SKINS[sim.skin]), hair0 = hexToLin(SIM_HAIR[sim.hair]), eye = SIM_EYES[sim.eye];
+  const skin = tanLin(skin0, sim.tan), hair = greyLin(hair0, sim.grey);
+  const skinHex = rgbToHex(skin), hairHex = rgbToHex(hair);
+
+  const strip = (f, n, cur, max) => Array.from({ length: n }, (_, i) => {
+    const x = i / (n - 1) * max, hex = rgbToHex(f(x));
+    const on = Math.abs(x - cur) <= max / (n - 1) / 2;
+    return `<div style="background:${hex};flex:1;${on ? "box-shadow:inset 0 0 0 2px #000" : ""}"></div>`;
+  }).join("");
+  $("tanstrip").innerHTML = strip(k => tanLin(skin0, k), 13, sim.tan, 1.2);
+  $("greystrip").innerHTML = strip(p => greyLin(hair0, p), 11, sim.grey, 1);
+
+  $("simface").innerHTML = `<rect width="120" height="130" fill="${BG}"/>
+    <ellipse cx="60" cy="58" rx="40" ry="46" fill="${hairHex}"/><rect x="20" y="58" width="80" height="60" rx="12" fill="${hairHex}"/>
+    <ellipse cx="60" cy="66" rx="29" ry="35" fill="${skinHex}"/>
+    <path d="M30 48 Q60 22 90 48 L90 38 Q60 10 30 38Z" fill="${hairHex}"/>
+    <ellipse cx="49" cy="66" rx="6" ry="3.6" fill="#f6f4ef"/><circle cx="49" cy="66" r="3.2" fill="${eye}"/>
+    <ellipse cx="71" cy="66" rx="6" ry="3.6" fill="#f6f4ef"/><circle cx="71" cy="66" r="3.2" fill="${eye}"/>`;
+
+  const sl = linToLab(skin), hl = oklab(hairHex), sk = oklab(skinHex);
+  $("simnums").innerHTML = `skin L*${sl.L.toFixed(0)} a*${sl.a.toFixed(1)} b*${sl.b.toFixed(1)}<br>
+    hue ${sl.h.toFixed(0)}° · ITA ${ita(sl).toFixed(0)}° (${itaClass(ita(sl))})<br>
+    hair OK-L ${hl.L.toFixed(2)} C ${hl.C.toFixed(3)}<br>
+    hair–skin ΔL ${Math.abs(hl.L - sk.L).toFixed(2)}`;
+
+  const x0 = estimateX(skin0, hair0, eye), x1 = estimateX(skin, hair, eye);
+  const c0 = classifyVec(x0, 0.3), c1 = classifyVec(x1, 0.3);
+  const fmt = x => `(${x.map(v => (v >= 0 ? "+" : "") + v.toFixed(2)).join(", ")})`;
+  const probs = c => c.p.slice(0, 3).map(([k, q]) =>
+    `<div class="prob"><span>${k}</span><div class="track"><div class="fill" style="width:${(q*100).toFixed(1)}%;background:${repColor(k)}"></div></div><span>${(q*100).toFixed(0)}%</span></div>`).join("");
+  const axes = ["t (warmth)", "v (depth)", "c (chroma/contrast)"];
+  $("simout").innerHTML = `
+    <div class="kv"><b>baseline</b> (tan 0, grey 0): x = ${fmt(x0)}</div>${probs(c0)}
+    <div class="kv" style="margin-top:12px"><b>now</b>: x = ${fmt(x1)}</div>${probs(c1)}
+    <table style="margin-top:12px"><tr><th>axis</th><th>Δ</th></tr>${axes.map((a, i) => {
+      const d = x1[i] - x0[i];
+      return `<tr><td>${a}</td><td class="mono">${(d >= 0 ? "+" : "") + d.toFixed(2)} ${Math.abs(d) < 0.05 ? "" : d > 0 ? "▲" : "▼"}</td></tr>`;
+    }).join("")}</table>
+    <div class="kv">${c0.p[0][0] === c1.p[0][0] ? "same nearest season" : `<b>${c0.p[0][0]} → ${c1.p[0][0]}</b>`}</div>`;
+}
+renderSim();
+
+// ---- Click to copy ----
+const toast = document.getElementById("toast");
+document.addEventListener("click", e => {
+  const hex = e.target.closest("[data-hex]")?.dataset.hex;
+  if (!hex) return;
+  navigator.clipboard?.writeText(hex);
+  toast.textContent = `copied ${hex}`;
+  toast.style.opacity = 1;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.style.opacity = 0, 1000);
+});
+</script>
+</body>
+</html>
