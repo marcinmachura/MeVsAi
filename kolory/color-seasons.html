@@ -637,6 +637,7 @@ score(outfit, person) =
   <h3 style="margin-top:20px">11.4 Outfit lab</h3>
   <p>Pick one of 12 example people (one per subtype), or choose <b>Custom</b> and set skin, hair and eye colours yourself. The season is then
   estimated with the §9.6 estimator, so any point of the space works. Click a garment slot, then click a swatch. The metrics are the score terms above, computed in OKLab.
+  Palette fit and chroma budget use the selected swatch source; choosing <b>neutrals</b> falls back to the person's estimated palette.
   The weights and thresholds are heuristics I chose, not fitted to data. Use it to build intuition, not as an oracle.</p>
   <div class="lab">
     <div class="panel" style="text-align:center">
@@ -1121,7 +1122,9 @@ function labMetrics(P, O, G) {
   const col = Object.fromEntries(slots.map(k => [k, oklab(O[k])]));
   const area = Object.fromEntries(slots.map(k => [k, G[k].area]));
   const totalA = slots.reduce((s, k) => s + area[k], 0);
-  const pal = flat[P.season].c.map(oklab);
+  const paletteName = lab.source === "neutrals" ? P.season : lab.source;
+  const palette = paletteName === "neutrals" ? NEUTRALS : flat[paletteName].c;
+  const pal = palette.map(oklab);
   const out = [];
 
   // 1. palette fit (face zone weighted)
@@ -1132,7 +1135,7 @@ function labMetrics(P, O, G) {
     const word = d < 0.06 ? "in palette" : d < 0.12 ? "near palette" : faceW[k] < 0.5 ? "off palette (far from face: OK-ish)" : "off palette";
     return `${k}: ${verdict(cls, word)} <span class="mono" style="color:var(--muted)">ΔE=${d.toFixed(3)}</span>`;
   });
-  out.push(`<div class="m"><div><b>Palette fit</b> vs ${P.season}</div>${fit.join("<br>")}</div>`);
+  out.push(`<div class="m"><div><b>Palette fit</b> vs ${paletteName}</div>${fit.join("<br>")}</div>`);
 
   // 2. value contrast
   const personal = Math.abs(hr.L - sk.L);
